@@ -1,0 +1,4232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Vaun’s Farming Calculator — interactive calculator for block yields, coins, harvest/break XP, skill bonuses, and multi-cycle replanting projections." />
+  <title>Vaun’s Farming Calculator</title>
+  <link id="faviconLink" rel="icon" type="image/png" href="favicon.png?v=3" />
+  <link id="shortcutIconLink" rel="shortcut icon" type="image/png" href="favicon.png?v=3" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="favicon.png?v=3" />
+  <script>
+    (function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        var ctx = c.getContext('2d');
+        var s = 4; // 16x16 pixel grid scaled to 64x64 PNG
+        function px(x, y, w, h, color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x * s, y * s, w * s, h * s);
+        }
+        // Outer brown frame with notched corners
+        px(0, 0, 16, 16, '#9c4a21');
+        ctx.clearRect(0, 0, s, s);
+        ctx.clearRect(15 * s, 0, s, s);
+        ctx.clearRect(0, 15 * s, s, s);
+        ctx.clearRect(15 * s, 15 * s, s, s);
+
+        // Main amber-gold bevel base
+        px(1, 1, 14, 14, '#d4a024');
+        // Bright yellow top & right outer bevels
+        px(1, 1, 14, 2, '#ffea47');
+        px(13, 1, 2, 14, '#ffea47');
+        // White top and right gleam highlights
+        px(4, 1, 8, 1, '#ffffff');
+        px(5, 2, 6, 1, '#ffffff');
+        px(14, 4, 1, 7, '#ffffff');
+        px(13, 5, 1, 5, '#ffffff');
+
+        // Inner brown inset border
+        px(3, 3, 10, 10, '#a65529');
+        // Inner bright gold face
+        px(4, 3, 9, 9, '#fff266');
+        // Inner white top & right shine lines
+        px(4, 3, 9, 1, '#ffffff');
+        px(12, 3, 1, 9, '#ffffff');
+        // Diagonal shine split inside inner square
+        for (var i = 0; i < 6; i++) {
+          px(5, 5 + i, 6 - i, 1, '#fff899');
+          px(6 + i, 11 - i, 6 - i, 1, '#f5d020');
+        }
+
+        var pngUrl = c.toDataURL('image/png');
+        ['faviconLink', 'shortcutIconLink', 'appleIconLink'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.href = pngUrl;
+        });
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" referrerpolicy="no-referrer" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    :root {
+      --bg-outer: #0d2447;
+      --bg-stripe: #122f5c;
+      --card-main: #163c73;
+      --card-inset: #11305e;
+      --card-deep: #0c2345;
+      --topbar-bg: #0b2040;
+      --border-outer: #2d62ad;
+      --border-inset: #224d8c;
+      --border-subtle: #1b3f75;
+      --text-white: #ffffff;
+      --text-ice: #dce8ff;
+      --text-muted: #9eb4e0;
+      --gold: #ffd43b;
+      --gold-dark: #2e2409;
+      --gold-border: #fcc419;
+      --green: #69db7c;
+      --green-dark: #0d3624;
+      --green-border: #2f9e44;
+      --red: #ff8787;
+      --red-dark: #3b1118;
+      --red-border: #e03131;
+      --btn-bg: #1b4b8f;
+      --btn-border: #3d75c4;
+      --btn-active: #235db0;
+      --btn-active-border: #8eb6f0;
+      --font-display: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: #071329;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 84% 18%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(250, 204, 21, 0.09) 0%, transparent 48%),
+        linear-gradient(180deg, #061024 0%, #0b1f42 52%, #07142c 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      padding: 14px 10px 44px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 22%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(2px 2px at 78% 16%, rgba(125, 211, 252, 0.45), transparent),
+        radial-gradient(2px 2px at 88% 64%, rgba(253, 224, 71, 0.35), transparent),
+        radial-gradient(2px 2px at 26% 78%, rgba(147, 197, 253, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 62% 44%, rgba(255, 255, 255, 0.28), transparent),
+        radial-gradient(1.5px 1.5px at 42% 88%, rgba(165, 180, 252, 0.35), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient Floating Farmable Sprites in Background */
+    .bg-decor-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-float-item {
+      position: absolute;
+      opacity: 0.16;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+      shape-rendering: crispEdges;
+      animation: bgItemDrift 9s ease-in-out infinite;
+    }
+
+    @keyframes bgItemDrift {
+      0%, 100% {
+        transform: translateY(0px) rotate(var(--rot, -6deg));
+      }
+      50% {
+        transform: translateY(-10px) rotate(calc(var(--rot, -6deg) + 4deg));
+      }
+    }
+
+    .bg-item-chair-1 { top: 7%; left: 4%; width: 68px; height: 68px; --rot: -10deg; animation-delay: 0s; }
+    .bg-item-ent-1 { top: 12%; right: 5%; width: 74px; height: 74px; --rot: 8deg; animation-delay: 1.8s; }
+    .bg-item-bg-1 { top: 48%; left: 3%; width: 66px; height: 66px; --rot: 7deg; animation-delay: 3.2s; }
+    .bg-item-sunset-1 { top: 54%; right: 4%; width: 70px; height: 70px; --rot: -8deg; animation-delay: 2.4s; }
+    .bg-item-sunset-2 { bottom: 8%; left: 7%; width: 58px; height: 58px; --rot: -12deg; animation-delay: 4.1s; }
+    .bg-item-chair-2 { bottom: 10%; right: 7%; width: 60px; height: 60px; --rot: 11deg; animation-delay: 1.1s; }
+    .bg-item-bg-2 { top: 26%; left: 11%; width: 48px; height: 48px; opacity: 0.11; --rot: -6deg; animation-delay: 2.9s; }
+    .bg-item-ent-2 { bottom: 28%; right: 11%; width: 52px; height: 52px; opacity: 0.11; --rot: -9deg; animation-delay: 3.7s; }
+    .bg-item-chair-3 { top: 34%; right: 2%; width: 54px; height: 54px; opacity: 0.13; --rot: 13deg; animation-delay: 0.6s; }
+    .bg-item-sunset-3 { top: 19%; right: 14%; width: 46px; height: 46px; opacity: 0.1; --rot: 6deg; animation-delay: 4.5s; }
+    .bg-item-ent-3 { top: 72%; left: 2%; width: 62px; height: 62px; opacity: 0.14; --rot: -7deg; animation-delay: 2.1s; }
+    .bg-item-bg-3 { bottom: 6%; right: 16%; width: 50px; height: 50px; opacity: 0.11; --rot: 9deg; animation-delay: 5.2s; }
+    .bg-item-chair-4 { top: 3%; left: 16%; width: 44px; height: 44px; opacity: 0.1; --rot: -14deg; animation-delay: 3.5s; }
+    .bg-item-sunset-4 { bottom: 21%; left: 13%; width: 48px; height: 48px; opacity: 0.11; --rot: 10deg; animation-delay: 1.5s; }
+    .bg-item-bg-4 { top: 3%; right: 17%; width: 46px; height: 46px; opacity: 0.1; --rot: -8deg; animation-delay: 4.8s; }
+    .bg-item-ent-4 { bottom: 3%; left: 18%; width: 46px; height: 46px; opacity: 0.1; --rot: 12deg; animation-delay: 2.7s; }
+    .bg-item-chair-5 { top: 16%; left: 22%; width: 42px; height: 42px; opacity: 0.11; --rot: 9deg; animation-delay: 1.3s; }
+    .bg-item-sunset-5 { top: 38%; left: 9%; width: 44px; height: 44px; opacity: 0.1; --rot: -11deg; animation-delay: 3.9s; }
+    .bg-item-bg-5 { top: 64%; left: 15%; width: 44px; height: 44px; opacity: 0.11; --rot: 6deg; animation-delay: 2.2s; }
+    .bg-item-ent-5 { top: 78%; right: 20%; width: 46px; height: 46px; opacity: 0.11; --rot: -13deg; animation-delay: 4.4s; }
+    .bg-item-chair-6 { top: 62%; right: 14%; width: 42px; height: 42px; opacity: 0.1; --rot: 14deg; animation-delay: 0.9s; }
+    .bg-item-sunset-6 { top: 86%; left: 28%; width: 40px; height: 40px; opacity: 0.09; --rot: -7deg; animation-delay: 5.0s; }
+    .bg-item-bg-6 { top: 14%; right: 25%; width: 40px; height: 40px; opacity: 0.09; --rot: 11deg; animation-delay: 3.1s; }
+    .bg-item-ent-6 { top: 42%; right: 19%; width: 40px; height: 40px; opacity: 0.09; --rot: -9deg; animation-delay: 1.7s; }
+
+    /* Bulletproof Click & Touch Layering */
+    button, input {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+      transition:
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.24s ease,
+        color 0.22s ease,
+        filter 0.22s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 5px 14px rgba(4, 12, 32, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0.5px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(4, 12, 32, 0.5);
+      transition-duration: 0.1s;
+    }
+
+    .btn-ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.38) 0%, rgba(147, 197, 253, 0.12) 70%, transparent 100%);
+      animation: btnRippleAnim 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none !important;
+      z-index: 1;
+    }
+
+    @keyframes btnRippleAnim {
+      0% { transform: scale(0); opacity: 0.7; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+
+    @keyframes btnShineSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      45%, 100% { transform: translateX(260%) skewX(-22deg); }
+    }
+
+    .farmable-tab.active::after,
+    .skill-btn.active::after,
+    .copy-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      transform: translateX(-140%) skewX(-22deg);
+      animation: btnShineSweep 3.8s ease-in-out infinite;
+      pointer-events: none !important;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.975); }
+      60% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes activePulseGlow {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.35), 0 4px 12px rgba(255, 212, 59, 0.14); }
+      50% { box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.65), 0 6px 18px rgba(255, 212, 59, 0.28); }
+    }
+
+    @keyframes skillActivePulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(105, 219, 124, 0.3), 0 4px 12px rgba(105, 219, 124, 0.14); }
+      50% { box-shadow: 0 0 0 2px rgba(105, 219, 124, 0.6), 0 6px 16px rgba(105, 219, 124, 0.26); }
+    }
+
+    @keyframes buttonEnter {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .btn-pop {
+      animation: popBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    button.btn-pressed {
+      transform: translateY(1.5px) scale(0.94) !important;
+      filter: brightness(1.08);
+      transition-duration: 0.06s !important;
+    }
+
+    .farmable-tab::before,
+    .skill-btn::before,
+    .btn-game::before,
+    .btn-mini::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none !important;
+      z-index: 1;
+    }
+
+    .farmable-tab:hover::before,
+    .skill-btn:hover::before,
+    .btn-game:hover::before,
+    .btn-mini:hover::before {
+      left: 140%;
+    }
+
+    .farmable-tab.active {
+      animation: activePulseGlow 2.4s ease-in-out infinite;
+    }
+
+    .skill-btn.active {
+      animation: skillActivePulse 2.4s ease-in-out infinite;
+    }
+
+    .skills-grid .skill-btn,
+    .farmable-tabs .farmable-tab {
+      animation: buttonEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .skills-grid .skill-btn:nth-child(2) { animation-delay: 0.02s; }
+    .skills-grid .skill-btn:nth-child(3) { animation-delay: 0.04s; }
+    .skills-grid .skill-btn:nth-child(4) { animation-delay: 0.06s; }
+    .skills-grid .skill-btn:nth-child(5) { animation-delay: 0.08s; }
+    .skills-grid .skill-btn:nth-child(6) { animation-delay: 0.10s; }
+    .skills-grid .skill-btn:nth-child(7) { animation-delay: 0.12s; }
+    .skills-grid .skill-btn:nth-child(8) { animation-delay: 0.14s; }
+    .skills-grid .skill-btn:nth-child(9) { animation-delay: 0.16s; }
+    .skills-grid .skill-btn:nth-child(10) { animation-delay: 0.18s; }
+    .skills-grid .skill-btn:nth-child(11) { animation-delay: 0.20s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      .farmable-tab,
+      .skill-btn,
+      .btn-game,
+      .btn-mini,
+      .farmable-tab::before,
+      .skill-btn::before,
+      .btn-game::before,
+      .btn-mini::before,
+      .farmable-tab.active::after,
+      .skill-btn.active::after,
+      .copy-btn::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    button > *, button svg, button svg * {
+      pointer-events: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Main Framed Window */
+    .app-frame {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(22, 60, 115, 0.96) 0%, rgba(16, 46, 92, 0.98) 100%);
+      border: 2px solid #356fc2;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow:
+        0 18px 44px rgba(2, 7, 20, 0.85),
+        0 0 0 1px rgba(125, 211, 252, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 900px) {
+      .app-frame {
+        max-width: 1040px;
+        padding: 14px;
+        gap: 14px;
+      }
+    }
+
+    /* Title Header Bar */
+    .app-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 8px 6px 10px;
+      border-bottom: 2px solid var(--border-inset);
+    }
+
+    .built-by-text {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-ice);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-gold-block {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 0;
+      cursor: pointer;
+      shape-rendering: crispEdges;
+      filter: drop-shadow(0 3px 6px rgba(3, 12, 34, 0.65));
+      animation: headerGoldFloat 2.4s ease-in-out infinite;
+    }
+
+    .header-gold-block:hover {
+      transform: translateY(-2px) scale(1.06);
+      filter: drop-shadow(0 4px 10px rgba(255, 212, 59, 0.45));
+    }
+
+    .header-gold-block:active {
+      transform: scale(0.92);
+    }
+
+    @media (min-width: 540px) {
+      .header-gold-block {
+        width: 40px;
+        height: 40px;
+      }
+    }
+
+    .header-gold-block svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    @keyframes headerGoldFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(-4deg);
+      }
+      50% {
+        transform: translateY(-3px) rotate(5deg);
+      }
+    }
+
+    .app-title, .brand-title, .brand-title * {
+      font-family: 'Nunito', sans-serif;
+      font-size: 30px;
+      font-weight: 900;
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      -webkit-text-stroke: 1.5px #07193d;
+      paint-order: stroke fill;
+      text-shadow:
+        0 3px 0 #07193d,
+        0 6px 14px rgba(3, 12, 34, 0.7);
+      line-height: 1.05;
+    }
+
+    @media (min-width: 540px) {
+      .app-title, .brand-title, .brand-title * {
+        font-size: 36px;
+      }
+    }
+
+    /* Inset Panel Container */
+    .inset-panel {
+      background: var(--card-inset);
+      border: 2px solid var(--border-inset);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-white);
+      letter-spacing: 0.01em;
+    }
+
+    /* Farmable Selector Icon Grid */
+    .selector-strip {
+      background: var(--card-inset);
+      border: 2px solid var(--border-inset);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selector-label {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-ice);
+    }
+
+    .farmable-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .farmable-tab {
+      position: relative;
+      background: var(--card-deep);
+      border: 2px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 8px 4px 7px;
+      color: var(--text-ice);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .farmable-tab:hover {
+      background: #14295e;
+      border-color: #4f83d1;
+      color: var(--text-white);
+      transform: translateY(-2.5px);
+      box-shadow: 0 6px 14px rgba(5, 13, 36, 0.5);
+    }
+
+    .farmable-tab:active {
+      transform: translateY(1px) scale(0.96);
+    }
+
+    .farmable-tab .sprite-box {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease;
+    }
+
+    .farmable-tab:hover .sprite-box,
+    .farmable-tab.active .sprite-box {
+      transform: scale(1.07) translateY(-1px);
+    }
+
+    .farmable-tab.active {
+      background: #1a3b82;
+      border-color: var(--gold);
+      color: var(--text-white);
+      box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.35);
+    }
+
+    .sprite-box {
+      width: 50px;
+      height: 50px;
+      background: #081026;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .farmable-tab.active .sprite-box {
+      border-color: var(--gold-border);
+      background: #0a1533;
+    }
+
+    .sprite-svg {
+      width: 42px;
+      height: 42px;
+      display: block;
+      shape-rendering: crispEdges;
+      animation: clockTinyShake 2.6s ease-in-out infinite;
+    }
+
+    .farmable-tab:hover .sprite-svg {
+      animation: clockTinyShake 0.45s ease-in-out infinite;
+    }
+
+    .tab-short-name {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Skill Upgrades Section */
+    .skills-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .skills-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      background: var(--btn-bg);
+      border: 1.5px solid var(--btn-border);
+      border-radius: 6px;
+      color: var(--text-white);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.14s ease,
+        border-color 0.14s ease,
+        box-shadow 0.16s ease;
+    }
+
+    .btn-mini:hover {
+      background: #2564de;
+      border-color: #79a7f2;
+      transform: translateY(-1.5px);
+    }
+
+    .btn-mini:active {
+      transform: translateY(1px) scale(0.95);
+    }
+
+    .btn-select-all {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-select-all:hover {
+      background: #15803d;
+      border-color: #166534;
+      color: #ffffff;
+    }
+
+    .btn-clear-all {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+    }
+
+    .btn-clear-all:hover {
+      background: #b91c1c;
+      border-color: #7f1d1d;
+      color: #ffffff;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    @media (min-width: 720px) {
+      .skills-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .skills-grid > .skill-btn:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      max-width: 240px;
+      width: 100%;
+      justify-self: center;
+    }
+
+    @media (min-width: 720px) {
+      .skills-grid > .skill-btn:last-child:nth-child(odd) {
+        grid-column: 2 / 3;
+        max-width: none;
+      }
+    }
+
+    .skill-btn {
+      background: var(--card-deep);
+      border: 2px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      color: var(--text-muted);
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .skill-btn:hover {
+      background: #122554;
+      border-color: #3d75c4;
+      color: var(--text-ice);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(4, 12, 32, 0.45);
+    }
+
+    .skill-btn:active {
+      transform: translateY(1px) scale(0.96);
+    }
+
+    .skill-btn .skill-icon-box {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .skill-btn:hover .skill-icon-box,
+    .skill-btn.active .skill-icon-box {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .skill-btn.active {
+      background: #113a2e;
+      border-color: var(--green);
+      color: var(--text-white);
+      box-shadow: 0 0 0 1px rgba(105, 219, 124, 0.3);
+    }
+
+    .skill-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: #081026;
+      border: 1.5px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .skill-btn.active .skill-icon-box {
+      border-color: var(--green-border);
+      background: var(--green-dark);
+    }
+
+    .skill-svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .skill-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      gap: 2px;
+    }
+
+    .skill-name {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-ice);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .skill-btn.active .skill-name {
+      color: var(--green);
+    }
+
+    .skill-effect {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .skill-btn.active .skill-effect {
+      color: #dcfce7;
+    }
+
+    @media (max-width: 400px) {
+      .farmable-tabs { gap: 6px; }
+      .sprite-box { width: 44px; height: 44px; }
+      .sprite-svg { width: 36px; height: 36px; }
+      .tab-short-name { font-size: 10px; }
+    }
+
+    .pill-xp {
+      color: #ffd43b;
+      font-weight: 900;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 12px rgba(255, 212, 59, 0.45);
+    }
+
+    /* Split Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 370px 1fr;
+        align-items: stretch;
+      }
+    }
+
+    /* Input Controls */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .input-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .input-header-row label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-ice);
+    }
+
+    .cell-badge {
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #ffd43b;
+      text-shadow: 0 0 12px rgba(255, 212, 59, 0.45);
+    }
+
+    .gold-input-box {
+      display: flex;
+      align-items: center;
+      background: var(--card-deep);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      padding: 6px 10px;
+      gap: 6px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .gold-input-box:focus-within {
+      box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.28), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .gold-input-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
+      outline: none;
+      min-width: 0;
+    }
+
+    .step-controls {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-game {
+      background: var(--btn-bg);
+      border: 2px solid var(--btn-border);
+      border-radius: 7px;
+      color: var(--text-white);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 10px;
+      transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.14s ease,
+        border-color 0.14s ease,
+        box-shadow 0.18s ease;
+    }
+
+    .btn-game:hover {
+      background: #2564de;
+      border-color: #7aa8f5;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(5, 14, 38, 0.45);
+    }
+
+    .btn-game:active {
+      transform: translateY(1px) scale(0.95);
+    }
+
+    .btn-game.active {
+      background: var(--btn-active);
+      border-color: var(--btn-active-border);
+      box-shadow: 0 0 0 1px rgba(158, 192, 255, 0.45);
+    }
+
+    .btn-step {
+      font-family: var(--font-mono);
+      padding: 6px 9px;
+    }
+
+    .btn-step-minus {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+    }
+
+    .btn-step-minus:hover {
+      background: #b91c1c;
+      border-color: #7f1d1d;
+      color: #ffffff;
+    }
+
+    .btn-step-plus {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-step-plus:hover {
+      background: #15803d;
+      border-color: #166534;
+      color: #ffffff;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      padding: 6px 9px;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+
+    .input-meta {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+      font-family: var(--font-mono);
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 9px 12px;
+    }
+
+    /* Item Parameters Key-Value Table */
+    .param-list {
+      margin-top: 2px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--card-deep);
+    }
+
+    .param-row:nth-child(even) {
+      background: #0d1a3d;
+    }
+
+    .param-row:last-child {
+      border-bottom: none;
+    }
+
+    .param-key {
+      color: var(--text-ice);
+      font-weight: 600;
+    }
+
+    .param-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .param-val.gold {
+      color: var(--gold);
+    }
+
+    /* 1-Cycle Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (min-width: 540px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-ice);
+    }
+
+    @media (min-width: 540px) {
+      .stat-label {
+        font-size: 15px;
+      }
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--text-white);
+      margin-top: 5px;
+      word-break: break-word;
+    }
+
+    .stat-value.gold { color: var(--gold); }
+    .stat-value.green { color: var(--green); }
+
+    .stat-sub {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    #sumTreesLeftover {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-ice);
+    }
+
+    .gain-pill {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #16a34a;
+      border: 1.5px solid #15803d;
+      color: #ffffff;
+    }
+
+    .gain-pill.negative {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+    }
+
+    /* Multi-Cycle Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cycle-group {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    #generatePdfBtn {
+      background: linear-gradient(180deg, #ffe066 0%, var(--gold) 100%);
+      border-color: var(--gold-border);
+      color: var(--topbar-bg);
+      font-weight: 800;
+    }
+
+    #generatePdfBtn:hover {
+      background: linear-gradient(180deg, #fff099 0%, #ffd43b 100%);
+      border-color: var(--gold);
+      color: var(--topbar-bg);
+    }
+
+    .copy-btn.copied {
+      background: var(--green-dark);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 2px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--card-deep);
+    }
+
+    .proj-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .proj-table th {
+      background: #11224d;
+      color: var(--text-ice);
+      font-family: var(--font-sans);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      padding: 9px 10px;
+      text-align: right;
+      border-bottom: 1.5px solid var(--border-subtle);
+    }
+
+    .proj-table th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #11224d;
+      z-index: 1;
+    }
+
+    .proj-table td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid #132552;
+      color: var(--text-white);
+    }
+
+    .proj-table tbody tr:nth-child(even) td {
+      background: #0d1a3d;
+    }
+
+    .proj-table td:first-child {
+      text-align: left;
+      font-weight: 800;
+      color: var(--text-ice);
+      position: sticky;
+      left: 0;
+      background: inherit;
+    }
+
+    .proj-table tbody tr:nth-child(odd) td:first-child {
+      background: var(--card-deep);
+    }
+
+    .proj-table tfoot td {
+      background: #122452;
+      font-weight: 800;
+      border-top: 1.5px solid var(--border-inset);
+      border-bottom: none;
+      color: var(--text-white);
+    }
+
+    .proj-table tfoot td:first-child {
+      background: #122452;
+      color: var(--gold);
+    }
+
+    .val-gold { color: var(--gold) !important; font-weight: 700; }
+    .val-gain { color: var(--green) !important; font-weight: 800; }
+    .val-loss { color: var(--red) !important; font-weight: 800; }
+
+    /* Bottom Testing Disclaimer */
+    .app-disclaimer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .disclaimer-tag {
+      background: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    /* Block Detail Pop-Up Modal */
+    .block-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 26, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.28s ease;
+    }
+
+    .block-modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .block-modal-backdrop.closing {
+      opacity: 0;
+      backdrop-filter: blur(0px);
+    }
+
+    @keyframes modalCardIn {
+      0% { opacity: 0; transform: translateY(22px) scale(0.9); }
+      65% { opacity: 1; transform: translateY(-4px) scale(1.015); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes modalCardOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(14px) scale(0.94); }
+    }
+
+    @keyframes modalSpriteFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-1.5deg); }
+    }
+
+    @keyframes modalItemStagger {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .block-modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card-main);
+      border: 2px solid var(--border-outer);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 48px rgba(2, 8, 22, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      animation: modalCardIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .block-modal-backdrop.closing .block-modal-card {
+      animation: modalCardOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    .block-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 13px;
+      border-bottom: 2px solid var(--border-inset);
+      animation: modalItemStagger 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
+
+    .block-modal-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .block-modal-sprite {
+      width: 72px;
+      height: 72px;
+      background: #081026;
+      border: 2px solid var(--gold-border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 5px;
+      box-shadow: 0 6px 16px rgba(255, 212, 59, 0.16);
+      animation: modalSpriteFloat 2.8s ease-in-out infinite;
+    }
+
+    .block-modal-sprite svg {
+      width: 58px;
+      height: 58px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .block-modal-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .block-modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-white);
+      line-height: 1.2;
+    }
+
+    .block-modal-rarity {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .block-modal-close {
+      background: #dc2626;
+      border: 1.5px solid #991b1b;
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .block-modal-close:hover {
+      background: #b91c1c;
+      border-color: #7f1d1d;
+      color: #ffffff;
+    }
+
+    .block-modal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      animation: modalItemStagger 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both;
+    }
+
+    .block-info-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--green-dark);
+      border: 1.5px solid var(--green-border);
+      color: var(--green);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+    }
+
+    .block-info-chip:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.08);
+    }
+
+    .block-info-chip.gold {
+      background: var(--gold-dark);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    /* Selectable Craftsmanship Section Inside Block Pop-Up */
+    .craft-skill-box {
+      background: var(--card-inset);
+      border: 1.5px solid var(--border-inset);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: modalItemStagger 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+    }
+
+    .craft-skill-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .craft-skill-heading {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-ice);
+    }
+
+    @keyframes craftSelectablePulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.3), 0 3px 10px rgba(4, 12, 32, 0.4); }
+      50% { box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.55), 0 5px 14px rgba(255, 212, 59, 0.18); }
+    }
+
+    .craft-skill-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 460px) {
+      .craft-skill-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .craft-skill-btn {
+      position: relative;
+      width: 100%;
+      background: var(--card-deep);
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      color: var(--text-white);
+      animation: craftSelectablePulse 2.4s ease-in-out infinite;
+    }
+
+    .craft-skill-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 212, 59, 0.18), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none !important;
+      z-index: 1;
+    }
+
+    .craft-skill-btn:hover::before {
+      left: 140%;
+    }
+
+    .craft-skill-btn:hover {
+      background: #142a5e;
+      border-color: var(--gold);
+    }
+
+    .craft-skill-btn.active {
+      background: #113a2e;
+      border-color: var(--green);
+      animation: none;
+      box-shadow: 0 0 0 1px rgba(105, 219, 124, 0.35);
+    }
+
+    .craft-skill-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .craft-clock-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: #0d2b22;
+      border: 2px solid #22c55e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+
+    @keyframes clockTinyShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-4deg); }
+      40% { transform: rotate(4deg); }
+      60% { transform: rotate(-2.5deg); }
+      80% { transform: rotate(2.5deg); }
+    }
+
+    .craft-clock-svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .craft-skill-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .craft-skill-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .craft-skill-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4ade80;
+      line-height: 1.15;
+    }
+
+    .craft-skill-desc {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-ice);
+      line-height: 1.15;
+    }
+
+    .craft-select-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .craft-skill-btn.active .craft-select-pill {
+      background: var(--green-dark);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .block-modal-grid {
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--card-deep);
+      animation: modalItemStagger 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.19s both;
+    }
+
+    .block-modal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 13px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.16s ease, padding-left 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .block-modal-row:hover {
+      background-color: #162b61 !important;
+      padding-left: 17px;
+    }
+
+    .block-modal-row:nth-child(even) {
+      background: #0d1a3d;
+    }
+
+    .block-modal-row:last-child {
+      border-bottom: none;
+    }
+
+    .block-modal-key {
+      color: var(--text-ice);
+      font-weight: 600;
+    }
+
+    .block-modal-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .block-modal-val.gold { color: var(--gold); }
+    .block-modal-val.green { color: var(--green); }
+
+    /* Quick Prompt Bar After Selecting a Block */
+    .detail-prompt-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card-deep);
+      border: 2px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      box-shadow: 0 6px 18px rgba(3, 10, 26, 0.45);
+      animation: modalItemStagger 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .detail-prompt-banner.visible {
+      display: flex;
+    }
+
+    .detail-prompt-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-ice);
+    }
+
+    .detail-prompt-name {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .detail-prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-prompt-yes {
+      background: #16a34a;
+      border: 2px solid #15803d;
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .btn-prompt-yes:hover {
+      background: #15803d;
+      border-color: #166534;
+      color: #ffffff;
+    }
+
+    /* Full-Screen VAUN Loading Splash */
+    #vaunLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: #071329;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 84% 18%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(250, 204, 21, 0.09) 0%, transparent 48%),
+        linear-gradient(180deg, #061024 0%, #0b1f42 52%, #07142c 100%);
+      opacity: 1;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #vaunLoader::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 22%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(2px 2px at 78% 16%, rgba(125, 211, 252, 0.45), transparent),
+        radial-gradient(2px 2px at 88% 64%, rgba(253, 224, 71, 0.35), transparent),
+        radial-gradient(2px 2px at 26% 78%, rgba(147, 197, 253, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 62% 44%, rgba(255, 255, 255, 0.28), transparent),
+        radial-gradient(1.5px 1.5px at 42% 88%, rgba(165, 180, 252, 0.35), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #vaunLoader .loader-farmables {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #vaunLoader.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .vaun-loader-stack {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 0 24px;
+    }
+
+    .vaun-gold-block {
+      position: absolute;
+      width: var(--gb-size, 34px);
+      height: var(--gb-size, 34px);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      box-shadow: none;
+      pointer-events: none;
+      z-index: 1;
+      shape-rendering: crispEdges;
+      animation: vaunGoldBlockSparkle 1.8s ease-in-out infinite;
+    }
+
+    .vaun-gold-block svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .vaun-gold-block::before {
+      content: "✦";
+      position: absolute;
+      top: -10px;
+      right: -8px;
+      font-size: 12px;
+      line-height: 1;
+      color: #ffffff;
+      animation: vaunGoldStarTwinkle 1.4s ease-in-out infinite;
+    }
+
+    .vaun-gold-block.gb-tl {
+      top: -20px;
+      left: -26px;
+      --gb-size: 34px;
+      animation-delay: 0s;
+    }
+
+    .vaun-gold-block.gb-tr {
+      top: -18px;
+      right: -26px;
+      --gb-size: 32px;
+      animation-delay: 0.35s;
+    }
+
+    .vaun-gold-block.gb-bl {
+      bottom: 20px;
+      left: -18px;
+      --gb-size: 30px;
+      animation-delay: 0.7s;
+    }
+
+    .vaun-gold-block.gb-br {
+      bottom: 18px;
+      right: -18px;
+      --gb-size: 34px;
+      animation-delay: 1.05s;
+    }
+
+    .vaun-gold-block.gb-mid-l {
+      top: 34%;
+      left: -42px;
+      --gb-size: 24px;
+      animation-delay: 0.5s;
+    }
+
+    .vaun-gold-block.gb-mid-r {
+      top: 32%;
+      right: -42px;
+      --gb-size: 26px;
+      animation-delay: 0.9s;
+    }
+
+    @keyframes vaunGoldBlockSparkle {
+      0%, 100% {
+        transform: translateY(0px) rotate(-6deg) scale(0.92);
+        opacity: 0.75;
+      }
+      50% {
+        transform: translateY(-6px) rotate(8deg) scale(1.14);
+        opacity: 1;
+      }
+    }
+
+    @keyframes vaunGoldStarTwinkle {
+      0%, 100% {
+        transform: scale(0.75) rotate(0deg);
+        opacity: 0.45;
+      }
+      50% {
+        transform: scale(1.25) rotate(25deg);
+        opacity: 1;
+      }
+    }
+
+    .vaun-loader-word {
+      position: relative;
+      z-index: 2;
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(76px, 20vw, 138px);
+      font-weight: 900;
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      -webkit-text-stroke: 2px #07193d;
+      paint-order: stroke fill;
+      text-shadow:
+        0 4px 0 #07193d,
+        0 10px 24px rgba(3, 12, 34, 0.78);
+      line-height: 1;
+      user-select: none;
+      -webkit-user-select: none;
+      animation: vaunLoaderPulse 1.6s ease-in-out infinite;
+    }
+
+    .vaun-progress-track {
+      position: relative;
+      width: min(260px, 70vw);
+      height: 12px;
+      background: #0c2345;
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .vaun-progress-fill {
+      position: relative;
+      width: 0%;
+      height: 100%;
+      background: #38bdf8;
+      border-radius: 999px;
+      transition: width 0.14s ease-out;
+    }
+
+    .vaun-progress-fill::after {
+      content: "⚡";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-54%) scale(1);
+      font-size: 17px;
+      line-height: 1;
+      color: #7dd3fc;
+      pointer-events: none;
+      animation: loaderLightningBolt 0.9s ease-in-out infinite;
+    }
+
+    .vaun-progress-track::before {
+      content: "⚡";
+      position: absolute;
+      left: 18%;
+      top: -16px;
+      font-size: 13px;
+      line-height: 1;
+      color: #38bdf8;
+      pointer-events: none;
+      animation: loaderSparkFlashA 1.8s ease-in-out infinite;
+    }
+
+    .vaun-progress-track::after {
+      content: "⚡";
+      position: absolute;
+      right: 16%;
+      bottom: -16px;
+      font-size: 13px;
+      line-height: 1;
+      color: #bae6fd;
+      pointer-events: none;
+      animation: loaderSparkFlashB 2.1s ease-in-out infinite;
+    }
+
+    @keyframes loaderLightningBolt {
+      0% {
+        transform: translateY(-52%) scale(0.95) rotate(-8deg);
+        opacity: 0.85;
+      }
+      50% {
+        transform: translateY(-58%) scale(1.22) rotate(10deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-52%) scale(0.95) rotate(-8deg);
+        opacity: 0.85;
+      }
+    }
+
+    @keyframes loaderSparkFlashA {
+      0%, 100% {
+        opacity: 0.12;
+        transform: translateY(2px) scale(0.85) rotate(-6deg);
+      }
+      50% {
+        opacity: 0.95;
+        transform: translateY(-3px) scale(1.15) rotate(8deg);
+      }
+    }
+
+    @keyframes loaderSparkFlashB {
+      0%, 100% {
+        opacity: 0.12;
+        transform: translateY(-2px) scale(0.85) rotate(6deg);
+      }
+      50% {
+        opacity: 0.95;
+        transform: translateY(3px) scale(1.15) rotate(-8deg);
+      }
+    }
+
+    @keyframes vaunLoaderPulse {
+      0%, 100% {
+        transform: scale(0.98);
+        opacity: 0.88;
+      }
+      50% {
+        transform: scale(1.03);
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #vaunLoader,
+      .vaun-progress-fill {
+        transition: none;
+      }
+      .vaun-loader-word,
+      .vaun-gold-block,
+      .vaun-gold-block::before,
+      .vaun-progress-fill::after,
+      .vaun-progress-track::before,
+      .vaun-progress-track::after {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Screen VAUN Loading Splash -->
+  <div id="vaunLoader" aria-hidden="true">
+    <div class="loader-farmables">
+      <svg class="bg-float-item bg-item-chair-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="2" width="6" height="1" fill="#5eead4"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="5" y="3" width="4" height="1" fill="#0f172a"/><rect x="5" y="5" width="4" height="1" fill="#0f172a"/><rect x="5" y="7" width="4" height="1" fill="#0f172a"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="3" y="10" width="10" height="1" fill="#e879f9"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="3" y="11" width="1" height="4" fill="#d946ef"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="7" y="11" width="1" height="4" fill="#e879f9"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/><rect x="12" y="11" width="1" height="4" fill="#d946ef"/>
+      </svg>
+      <svg class="bg-float-item bg-item-ent-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="3" y="1" width="10" height="1" fill="#94a3b8"/><rect x="5" y="1" width="6" height="1" fill="#e2e8f0"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="7" y="3" width="2" height="10" fill="#f5d0fe"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/><rect x="3" y="13" width="10" height="1" fill="#94a3b8"/><rect x="5" y="13" width="6" height="1" fill="#e2e8f0"/>
+      </svg>
+      <svg class="bg-float-item bg-item-bg-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/><rect x="2" y="2" width="4" height="1" fill="#64748b"/><rect x="7" y="2" width="7" height="1" fill="#64748b"/><rect x="2" y="6" width="4" height="1" fill="#64748b"/><rect x="7" y="6" width="7" height="1" fill="#64748b"/><rect x="3" y="3" width="1" height="1" fill="#0f172a"/><rect x="5" y="3" width="1" height="1" fill="#0f172a"/><rect x="8" y="3" width="1" height="1" fill="#0f172a"/><rect x="13" y="3" width="1" height="1" fill="#0f172a"/><rect x="3" y="7" width="1" height="1" fill="#0f172a"/><rect x="5" y="7" width="1" height="1" fill="#0f172a"/><rect x="3" y="13" width="1" height="1" fill="#0f172a"/><rect x="5" y="13" width="1" height="1" fill="#0f172a"/><rect x="8" y="7" width="1" height="1" fill="#0f172a"/><rect x="13" y="7" width="1" height="1" fill="#0f172a"/><rect x="8" y="13" width="1" height="1" fill="#0f172a"/><rect x="13" y="13" width="1" height="1" fill="#0f172a"/>
+      </svg>
+      <svg class="bg-float-item bg-item-sunset-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="1" y="1" width="2" height="3" fill="#9a3412"/><rect x="1" y="2" width="2" height="1" fill="#ea580c"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="8" y="3" width="7" height="2" fill="#9a3412"/><rect x="10" y="2" width="5" height="2" fill="#ea580c"/><rect x="9" y="3" width="5" height="1" fill="#fb923c"/><rect x="6" y="7" width="3" height="1" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="12" width="6" height="1" fill="#9a3412"/><rect x="5" y="8" width="4" height="1" fill="#fb923c"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/><rect x="4" y="11" width="6" height="1" fill="#c2410c"/>
+      </svg>
+      <svg class="bg-float-item bg-item-sunset-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="1" y="1" width="2" height="3" fill="#9a3412"/><rect x="1" y="2" width="2" height="1" fill="#ea580c"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="8" y="3" width="7" height="2" fill="#9a3412"/><rect x="10" y="2" width="5" height="2" fill="#ea580c"/><rect x="9" y="3" width="5" height="1" fill="#fb923c"/><rect x="6" y="7" width="3" height="1" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="12" width="6" height="1" fill="#9a3412"/><rect x="5" y="8" width="4" height="1" fill="#fb923c"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/><rect x="4" y="11" width="6" height="1" fill="#c2410c"/>
+      </svg>
+      <svg class="bg-float-item bg-item-chair-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="2" width="6" height="1" fill="#5eead4"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="5" y="3" width="4" height="1" fill="#0f172a"/><rect x="5" y="5" width="4" height="1" fill="#0f172a"/><rect x="5" y="7" width="4" height="1" fill="#0f172a"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="3" y="10" width="10" height="1" fill="#e879f9"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="3" y="11" width="1" height="4" fill="#d946ef"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="7" y="11" width="1" height="4" fill="#e879f9"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/><rect x="12" y="11" width="1" height="4" fill="#d946ef"/>
+      </svg>
+      <svg class="bg-float-item bg-item-bg-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/><rect x="2" y="2" width="4" height="1" fill="#64748b"/><rect x="7" y="2" width="7" height="1" fill="#64748b"/><rect x="2" y="6" width="4" height="1" fill="#64748b"/><rect x="7" y="6" width="7" height="1" fill="#64748b"/>
+      </svg>
+      <svg class="bg-float-item bg-item-ent-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="3" y="1" width="10" height="1" fill="#94a3b8"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/><rect x="3" y="13" width="10" height="1" fill="#94a3b8"/>
+      </svg>
+      <svg class="bg-float-item bg-item-chair-5" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/>
+      </svg>
+      <svg class="bg-float-item bg-item-sunset-5" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/>
+      </svg>
+      <svg class="bg-float-item bg-item-bg-5" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/>
+      </svg>
+      <svg class="bg-float-item bg-item-ent-5" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/>
+      </svg>
+      <svg class="bg-float-item bg-item-chair-6" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/>
+      </svg>
+      <svg class="bg-float-item bg-item-sunset-6" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/>
+      </svg>
+      <svg class="bg-float-item bg-item-bg-6" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/>
+      </svg>
+      <svg class="bg-float-item bg-item-ent-6" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/>
+      </svg>
+    </div>
+    <div class="vaun-loader-stack">
+      <span class="vaun-gold-block gb-tl" aria-hidden="true">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="0" width="14" height="16" fill="#9c4a21"/><rect x="0" y="1" width="16" height="14" fill="#9c4a21"/><rect x="1" y="1" width="14" height="14" fill="#d4a024"/><rect x="1" y="1" width="14" height="2" fill="#ffea47"/><rect x="13" y="1" width="2" height="14" fill="#ffea47"/><rect x="4" y="1" width="8" height="1" fill="#ffffff"/><rect x="5" y="2" width="6" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="7" fill="#ffffff"/><rect x="13" y="5" width="1" height="5" fill="#ffffff"/><rect x="3" y="3" width="10" height="10" fill="#a65529"/><rect x="4" y="3" width="9" height="9" fill="#fff266"/><rect x="4" y="3" width="9" height="1" fill="#ffffff"/><rect x="12" y="3" width="1" height="9" fill="#ffffff"/><rect x="5" y="5" width="6" height="1" fill="#fff899"/><rect x="5" y="6" width="5" height="1" fill="#fff899"/><rect x="5" y="7" width="4" height="1" fill="#fff899"/><rect x="5" y="8" width="3" height="1" fill="#fff899"/><rect x="5" y="9" width="2" height="1" fill="#fff899"/><rect x="5" y="10" width="1" height="1" fill="#fff899"/><rect x="11" y="6" width="1" height="1" fill="#f5d020"/><rect x="10" y="7" width="2" height="1" fill="#f5d020"/><rect x="9" y="8" width="3" height="1" fill="#f5d020"/><rect x="8" y="9" width="4" height="1" fill="#f5d020"/><rect x="7" y="10" width="5" height="1" fill="#f5d020"/><rect x="6" y="11" width="6" height="1" fill="#f5d020"/>
+        </svg>
+      </span>
+      <span class="vaun-gold-block gb-tr" aria-hidden="true">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="0" width="14" height="16" fill="#9c4a21"/><rect x="0" y="1" width="16" height="14" fill="#9c4a21"/><rect x="1" y="1" width="14" height="14" fill="#d4a024"/><rect x="1" y="1" width="14" height="2" fill="#ffea47"/><rect x="13" y="1" width="2" height="14" fill="#ffea47"/><rect x="4" y="1" width="8" height="1" fill="#ffffff"/><rect x="5" y="2" width="6" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="7" fill="#ffffff"/><rect x="13" y="5" width="1" height="5" fill="#ffffff"/><rect x="3" y="3" width="10" height="10" fill="#a65529"/><rect x="4" y="3" width="9" height="9" fill="#fff266"/><rect x="4" y="3" width="9" height="1" fill="#ffffff"/><rect x="12" y="3" width="1" height="9" fill="#ffffff"/><rect x="5" y="5" width="6" height="1" fill="#fff899"/><rect x="5" y="6" width="5" height="1" fill="#fff899"/><rect x="5" y="7" width="4" height="1" fill="#fff899"/><rect x="5" y="8" width="3" height="1" fill="#fff899"/><rect x="5" y="9" width="2" height="1" fill="#fff899"/><rect x="5" y="10" width="1" height="1" fill="#fff899"/><rect x="11" y="6" width="1" height="1" fill="#f5d020"/><rect x="10" y="7" width="2" height="1" fill="#f5d020"/><rect x="9" y="8" width="3" height="1" fill="#f5d020"/><rect x="8" y="9" width="4" height="1" fill="#f5d020"/><rect x="7" y="10" width="5" height="1" fill="#f5d020"/><rect x="6" y="11" width="6" height="1" fill="#f5d020"/>
+        </svg>
+      </span>
+      <span class="vaun-gold-block gb-bl" aria-hidden="true">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="0" width="14" height="16" fill="#9c4a21"/><rect x="0" y="1" width="16" height="14" fill="#9c4a21"/><rect x="1" y="1" width="14" height="14" fill="#d4a024"/><rect x="1" y="1" width="14" height="2" fill="#ffea47"/><rect x="13" y="1" width="2" height="14" fill="#ffea47"/><rect x="4" y="1" width="8" height="1" fill="#ffffff"/><rect x="5" y="2" width="6" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="7" fill="#ffffff"/><rect x="13" y="5" width="1" height="5" fill="#ffffff"/><rect x="3" y="3" width="10" height="10" fill="#a65529"/><rect x="4" y="3" width="9" height="9" fill="#fff266"/><rect x="4" y="3" width="9" height="1" fill="#ffffff"/><rect x="12" y="3" width="1" height="9" fill="#ffffff"/><rect x="5" y="5" width="6" height="1" fill="#fff899"/><rect x="5" y="6" width="5" height="1" fill="#fff899"/><rect x="5" y="7" width="4" height="1" fill="#fff899"/><rect x="5" y="8" width="3" height="1" fill="#fff899"/><rect x="5" y="9" width="2" height="1" fill="#fff899"/><rect x="5" y="10" width="1" height="1" fill="#fff899"/><rect x="11" y="6" width="1" height="1" fill="#f5d020"/><rect x="10" y="7" width="2" height="1" fill="#f5d020"/><rect x="9" y="8" width="3" height="1" fill="#f5d020"/><rect x="8" y="9" width="4" height="1" fill="#f5d020"/><rect x="7" y="10" width="5" height="1" fill="#f5d020"/><rect x="6" y="11" width="6" height="1" fill="#f5d020"/>
+        </svg>
+      </span>
+      <span class="vaun-gold-block gb-br" aria-hidden="true">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="0" width="14" height="16" fill="#9c4a21"/><rect x="0" y="1" width="16" height="14" fill="#9c4a21"/><rect x="1" y="1" width="14" height="14" fill="#d4a024"/><rect x="1" y="1" width="14" height="2" fill="#ffea47"/><rect x="13" y="1" width="2" height="14" fill="#ffea47"/><rect x="4" y="1" width="8" height="1" fill="#ffffff"/><rect x="5" y="2" width="6" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="7" fill="#ffffff"/><rect x="13" y="5" width="1" height="5" fill="#ffffff"/><rect x="3" y="3" width="10" height="10" fill="#a65529"/><rect x="4" y="3" width="9" height="9" fill="#fff266"/><rect x="4" y="3" width="9" height="1" fill="#ffffff"/><rect x="12" y="3" width="1" height="9" fill="#ffffff"/><rect x="5" y="5" width="6" height="1" fill="#fff899"/><rect x="5" y="6" width="5" height="1" fill="#fff899"/><rect x="5" y="7" width="4" height="1" fill="#fff899"/><rect x="5" y="8" width="3" height="1" fill="#fff899"/><rect x="5" y="9" width="2" height="1" fill="#fff899"/><rect x="5" y="10" width="1" height="1" fill="#fff899"/><rect x="11" y="6" width="1" height="1" fill="#f5d020"/><rect x="10" y="7" width="2" height="1" fill="#f5d020"/><rect x="9" y="8" width="3" height="1" fill="#f5d020"/><rect x="8" y="9" width="4" height="1" fill="#f5d020"/><rect x="7" y="10" width="5" height="1" fill="#f5d020"/><rect x="6" y="11" width="6" height="1" fill="#f5d020"/>
+        </svg>
+      </span>
+      <span class="vaun-gold-block gb-mid-l" aria-hidden="true">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="0" width="14" height="16" fill="#9c4a21"/><rect x="0" y="1" width="16" height="14" fill="#9c4a21"/><rect x="1" y="1" width="14" height="14" fill="#d4a024"/><rect x="1" y="1" width="14" height="2" fill="#ffea47"/><rect x="13" y="1" width="2" height="14" fill="#ffea47"/><rect x="4" y="1" width="8" height="1" fill="#ffffff"/><rect x="5" y="2" width="6" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="7" fill="#ffffff"/><rect x="13" y="5" width="1" height="5" fill="#ffffff"/><rect x="3" y="3" width="10" height="10" fill="#a65529"/><rect x="4" y="3" width="9" height="9" fill="#fff266"/><rect x="4" y="3" width="9" height="1" fill="#ffffff"/><rect x="12" y="3" width="1" height="9" fill="#ffffff"/><rect x="5" y="5" width="6" height="1" fill="#fff899"/><rect x="5" y="6" width="5" height="1" fill="#fff899"/><rect x="5" y="7" width="4" height="1" fill="#fff899"/><rect x="5" y="8" width="3" height="1" fill="#fff899"/><rect x="5" y="9" width="2" height="1" fill="#fff899"/><rect x="5" y="10" width="1" height="1" fill="#fff899"/><rect x="11" y="6" width="1" height="1" fill="#f5d020"/><rect x="10" y="7" width="2" height="1" fill="#f5d020"/><rect x="9" y="8" width="3" height="1" fill="#f5d020"/><rect x="8" y="9" width="4" height="1" fill="#f5d020"/><rect x="7" y="10" width="5" height="1" fill="#f5d020"/><rect x="6" y="11" width="6" height="1" fill="#f5d020"/>
+        </svg>
+      </span>
+      <span class="vaun-gold-block gb-mid-r" aria-hidden="true">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="0" width="14" height="16" fill="#9c4a21"/><rect x="0" y="1" width="16" height="14" fill="#9c4a21"/><rect x="1" y="1" width="14" height="14" fill="#d4a024"/><rect x="1" y="1" width="14" height="2" fill="#ffea47"/><rect x="13" y="1" width="2" height="14" fill="#ffea47"/><rect x="4" y="1" width="8" height="1" fill="#ffffff"/><rect x="5" y="2" width="6" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="7" fill="#ffffff"/><rect x="13" y="5" width="1" height="5" fill="#ffffff"/><rect x="3" y="3" width="10" height="10" fill="#a65529"/><rect x="4" y="3" width="9" height="9" fill="#fff266"/><rect x="4" y="3" width="9" height="1" fill="#ffffff"/><rect x="12" y="3" width="1" height="9" fill="#ffffff"/><rect x="5" y="5" width="6" height="1" fill="#fff899"/><rect x="5" y="6" width="5" height="1" fill="#fff899"/><rect x="5" y="7" width="4" height="1" fill="#fff899"/><rect x="5" y="8" width="3" height="1" fill="#fff899"/><rect x="5" y="9" width="2" height="1" fill="#fff899"/><rect x="5" y="10" width="1" height="1" fill="#fff899"/><rect x="11" y="6" width="1" height="1" fill="#f5d020"/><rect x="10" y="7" width="2" height="1" fill="#f5d020"/><rect x="9" y="8" width="3" height="1" fill="#f5d020"/><rect x="8" y="9" width="4" height="1" fill="#f5d020"/><rect x="7" y="10" width="5" height="1" fill="#f5d020"/><rect x="6" y="11" width="6" height="1" fill="#f5d020"/>
+        </svg>
+      </span>
+      <span class="vaun-loader-word">VAUN</span>
+      <div class="vaun-progress-track">
+        <div id="vaunProgressFill" class="vaun-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative Floating Farmables in Background -->
+  <div class="bg-decor-layer" aria-hidden="true">
+    <svg class="bg-float-item bg-item-chair-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="2" width="6" height="1" fill="#5eead4"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="5" y="3" width="4" height="1" fill="#0f172a"/><rect x="5" y="5" width="4" height="1" fill="#0f172a"/><rect x="5" y="7" width="4" height="1" fill="#0f172a"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="3" y="10" width="10" height="1" fill="#e879f9"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="3" y="11" width="1" height="4" fill="#d946ef"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="7" y="11" width="1" height="4" fill="#e879f9"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/><rect x="12" y="11" width="1" height="4" fill="#d946ef"/>
+    </svg>
+    <svg class="bg-float-item bg-item-ent-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="3" y="1" width="10" height="1" fill="#94a3b8"/><rect x="5" y="1" width="6" height="1" fill="#e2e8f0"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="7" y="3" width="2" height="10" fill="#f5d0fe"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/><rect x="3" y="13" width="10" height="1" fill="#94a3b8"/><rect x="5" y="13" width="6" height="1" fill="#e2e8f0"/>
+    </svg>
+    <svg class="bg-float-item bg-item-bg-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/><rect x="2" y="2" width="4" height="1" fill="#64748b"/><rect x="7" y="2" width="7" height="1" fill="#64748b"/><rect x="2" y="6" width="4" height="1" fill="#64748b"/><rect x="7" y="6" width="7" height="1" fill="#64748b"/><rect x="3" y="3" width="1" height="1" fill="#0f172a"/><rect x="5" y="3" width="1" height="1" fill="#0f172a"/><rect x="8" y="3" width="1" height="1" fill="#0f172a"/><rect x="13" y="3" width="1" height="1" fill="#0f172a"/><rect x="3" y="7" width="1" height="1" fill="#0f172a"/><rect x="5" y="7" width="1" height="1" fill="#0f172a"/><rect x="3" y="13" width="1" height="1" fill="#0f172a"/><rect x="5" y="13" width="1" height="1" fill="#0f172a"/><rect x="8" y="7" width="1" height="1" fill="#0f172a"/><rect x="13" y="7" width="1" height="1" fill="#0f172a"/><rect x="8" y="13" width="1" height="1" fill="#0f172a"/><rect x="13" y="13" width="1" height="1" fill="#0f172a"/>
+    </svg>
+    <svg class="bg-float-item bg-item-sunset-1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="1" y="1" width="2" height="3" fill="#9a3412"/><rect x="1" y="2" width="2" height="1" fill="#ea580c"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="8" y="3" width="7" height="2" fill="#9a3412"/><rect x="10" y="2" width="5" height="2" fill="#ea580c"/><rect x="9" y="3" width="5" height="1" fill="#fb923c"/><rect x="6" y="7" width="3" height="1" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="12" width="6" height="1" fill="#9a3412"/><rect x="5" y="8" width="4" height="1" fill="#fb923c"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/><rect x="4" y="11" width="6" height="1" fill="#c2410c"/>
+    </svg>
+    <svg class="bg-float-item bg-item-sunset-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="1" y="1" width="2" height="3" fill="#9a3412"/><rect x="1" y="2" width="2" height="1" fill="#ea580c"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="8" y="3" width="7" height="2" fill="#9a3412"/><rect x="10" y="2" width="5" height="2" fill="#ea580c"/><rect x="9" y="3" width="5" height="1" fill="#fb923c"/><rect x="6" y="7" width="3" height="1" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="12" width="6" height="1" fill="#9a3412"/><rect x="5" y="8" width="4" height="1" fill="#fb923c"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/><rect x="4" y="11" width="6" height="1" fill="#c2410c"/>
+    </svg>
+    <svg class="bg-float-item bg-item-chair-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="2" width="6" height="1" fill="#5eead4"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="5" y="3" width="4" height="1" fill="#0f172a"/><rect x="5" y="5" width="4" height="1" fill="#0f172a"/><rect x="5" y="7" width="4" height="1" fill="#0f172a"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="3" y="10" width="10" height="1" fill="#e879f9"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="3" y="11" width="1" height="4" fill="#d946ef"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="7" y="11" width="1" height="4" fill="#e879f9"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/><rect x="12" y="11" width="1" height="4" fill="#d946ef"/>
+    </svg>
+    <svg class="bg-float-item bg-item-bg-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/><rect x="2" y="2" width="4" height="1" fill="#64748b"/><rect x="7" y="2" width="7" height="1" fill="#64748b"/><rect x="2" y="6" width="4" height="1" fill="#64748b"/><rect x="7" y="6" width="7" height="1" fill="#64748b"/>
+    </svg>
+    <svg class="bg-float-item bg-item-ent-2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="3" y="1" width="10" height="1" fill="#94a3b8"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/><rect x="3" y="13" width="10" height="1" fill="#94a3b8"/>
+    </svg>
+    <svg class="bg-float-item bg-item-chair-3" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="2" width="6" height="1" fill="#5eead4"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="5" y="3" width="4" height="1" fill="#0f172a"/><rect x="5" y="5" width="4" height="1" fill="#0f172a"/><rect x="5" y="7" width="4" height="1" fill="#0f172a"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="3" y="10" width="10" height="1" fill="#e879f9"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="3" y="11" width="1" height="4" fill="#d946ef"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="7" y="11" width="1" height="4" fill="#e879f9"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/><rect x="12" y="11" width="1" height="4" fill="#d946ef"/>
+    </svg>
+    <svg class="bg-float-item bg-item-sunset-3" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="1" y="1" width="2" height="3" fill="#9a3412"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="8" y="3" width="7" height="2" fill="#9a3412"/><rect x="6" y="7" width="3" height="1" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="12" width="6" height="1" fill="#9a3412"/><rect x="5" y="8" width="4" height="1" fill="#fb923c"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/>
+    </svg>
+    <svg class="bg-float-item bg-item-ent-3" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="3" y="1" width="10" height="1" fill="#94a3b8"/><rect x="5" y="1" width="6" height="1" fill="#e2e8f0"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="7" y="3" width="2" height="10" fill="#f5d0fe"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/><rect x="3" y="13" width="10" height="1" fill="#94a3b8"/><rect x="5" y="13" width="6" height="1" fill="#e2e8f0"/>
+    </svg>
+    <svg class="bg-float-item bg-item-bg-3" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/><rect x="2" y="2" width="4" height="1" fill="#64748b"/><rect x="7" y="2" width="7" height="1" fill="#64748b"/><rect x="2" y="6" width="4" height="1" fill="#64748b"/><rect x="7" y="6" width="7" height="1" fill="#64748b"/>
+    </svg>
+    <svg class="bg-float-item bg-item-chair-4" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/><rect x="2" y="2" width="10" height="8" fill="#581c87"/><rect x="3" y="2" width="8" height="7" fill="#7e22ce"/><rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/><rect x="2" y="9" width="12" height="2" fill="#7e22ce"/><rect x="2" y="11" width="2" height="4" fill="#581c87"/><rect x="6" y="11" width="3" height="4" fill="#581c87"/><rect x="12" y="11" width="2" height="4" fill="#581c87"/>
+    </svg>
+    <svg class="bg-float-item bg-item-sunset-4" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/><rect x="1" y="9" width="14" height="6" fill="#fcd34d"/><rect x="10" y="2" width="5" height="3" fill="#9a3412"/><rect x="4" y="8" width="6" height="1" fill="#9a3412"/><rect x="3" y="9" width="8" height="3" fill="#9a3412"/><rect x="4" y="9" width="6" height="2" fill="#ea580c"/>
+    </svg>
+    <svg class="bg-float-item bg-item-bg-4" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="14" height="14" fill="#1e293b"/><rect x="2" y="2" width="4" height="3" fill="#475569"/><rect x="7" y="2" width="7" height="3" fill="#475569"/><rect x="2" y="6" width="4" height="8" fill="#475569"/><rect x="7" y="6" width="7" height="8" fill="#475569"/>
+    </svg>
+    <svg class="bg-float-item bg-item-ent-4" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/>
+    </svg>
+      <svg class="bg-float-item bg-item-ent-4" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="1" width="12" height="2" fill="#64748b"/><rect x="4" y="3" width="8" height="10" fill="#6b21a8"/><rect x="5" y="3" width="6" height="10" fill="#c026d3"/><rect x="6" y="3" width="4" height="10" fill="#e879f9"/><rect x="2" y="13" width="12" height="2" fill="#64748b"/>
+      </svg>
+    </div>
+
+  <main class="app-frame">
+    <!-- Top Title Header -->
+    <header class="app-header">
+      <div class="header-text">
+        <button
+          type="button"
+          id="headerGoldBlockBtn"
+          class="header-gold-block"
+          aria-label="Gold block"
+          title="Gold block"
+        >
+          <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="0" width="14" height="16" fill="#9c4a21"/><rect x="0" y="1" width="16" height="14" fill="#9c4a21"/><rect x="1" y="1" width="14" height="14" fill="#d4a024"/><rect x="1" y="1" width="14" height="2" fill="#ffea47"/><rect x="13" y="1" width="2" height="14" fill="#ffea47"/><rect x="4" y="1" width="8" height="1" fill="#ffffff"/><rect x="5" y="2" width="6" height="1" fill="#ffffff"/><rect x="14" y="4" width="1" height="7" fill="#ffffff"/><rect x="13" y="5" width="1" height="5" fill="#ffffff"/><rect x="3" y="3" width="10" height="10" fill="#a65529"/><rect x="4" y="3" width="9" height="9" fill="#fff266"/><rect x="4" y="3" width="9" height="1" fill="#ffffff"/><rect x="12" y="3" width="1" height="9" fill="#ffffff"/><rect x="5" y="5" width="6" height="1" fill="#fff899"/><rect x="5" y="6" width="5" height="1" fill="#fff899"/><rect x="5" y="7" width="4" height="1" fill="#fff899"/><rect x="5" y="8" width="3" height="1" fill="#fff899"/><rect x="5" y="9" width="2" height="1" fill="#fff899"/><rect x="5" y="10" width="1" height="1" fill="#fff899"/><rect x="11" y="6" width="1" height="1" fill="#f5d020"/><rect x="10" y="7" width="2" height="1" fill="#f5d020"/><rect x="9" y="8" width="3" height="1" fill="#f5d020"/><rect x="8" y="9" width="4" height="1" fill="#f5d020"/><rect x="7" y="10" width="5" height="1" fill="#f5d020"/><rect x="6" y="11" width="6" height="1" fill="#f5d020"/>
+          </svg>
+        </button>
+        <h1 class="app-title">Vaun’s Farming Calculator</h1>
+      </div>
+      <div class="header-actions">
+        <span class="built-by-text">Built by Vaun</span>
+      </div>
+    </header>
+
+    <!-- Farmables Icon Selector Bar -->
+    <nav class="selector-strip" aria-label="Select Farmable Block">
+      <div class="selector-label">Select Farmable Block</div>
+      <div id="farmableTabs" class="farmable-tabs" role="tablist">
+        <!-- Cyberpunk Chair -->
+        <button
+          type="button"
+          role="tab"
+          class="farmable-tab active"
+          data-item="cyber_chair"
+          aria-selected="true"
+          onclick="window.selectFarmable('cyber_chair')"
+          title="Cyberpunk Chair"
+        >
+          <span class="sprite-box">
+            <svg class="sprite-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="3" y="1" width="8" height="1" fill="#6b21a8"/>
+              <rect x="2" y="2" width="10" height="8" fill="#581c87"/>
+              <rect x="3" y="2" width="8" height="7" fill="#7e22ce"/>
+              <rect x="4" y="2" width="6" height="1" fill="#5eead4"/>
+              <rect x="4" y="3" width="6" height="6" fill="#2dd4bf"/>
+              <rect x="5" y="3" width="4" height="1" fill="#0f172a"/>
+              <rect x="5" y="5" width="4" height="1" fill="#0f172a"/>
+              <rect x="5" y="7" width="4" height="1" fill="#0f172a"/>
+              <rect x="2" y="9" width="12" height="2" fill="#7e22ce"/>
+              <rect x="3" y="10" width="10" height="1" fill="#e879f9"/>
+              <rect x="2" y="11" width="2" height="4" fill="#581c87"/>
+              <rect x="3" y="11" width="1" height="4" fill="#d946ef"/>
+              <rect x="6" y="11" width="3" height="4" fill="#581c87"/>
+              <rect x="7" y="11" width="1" height="4" fill="#e879f9"/>
+              <rect x="12" y="11" width="2" height="4" fill="#581c87"/>
+              <rect x="12" y="11" width="1" height="4" fill="#d946ef"/>
+            </svg>
+          </span>
+          <span class="tab-short-name">Cyberpunk Chair</span>
+        </button>
+
+        <!-- Sci-fi Entrance II -->
+        <button
+          type="button"
+          role="tab"
+          class="farmable-tab"
+          data-item="scifi_ent"
+          aria-selected="false"
+          onclick="window.selectFarmable('scifi_ent')"
+          title="Sci-fi Entrance II"
+        >
+          <span class="sprite-box">
+            <svg class="sprite-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="1" width="12" height="2" fill="#64748b"/>
+              <rect x="3" y="1" width="10" height="1" fill="#94a3b8"/>
+              <rect x="5" y="1" width="6" height="1" fill="#e2e8f0"/>
+              <rect x="4" y="3" width="8" height="10" fill="#6b21a8"/>
+              <rect x="5" y="3" width="6" height="10" fill="#c026d3"/>
+              <rect x="6" y="3" width="4" height="10" fill="#e879f9"/>
+              <rect x="7" y="3" width="2" height="10" fill="#f5d0fe"/>
+              <rect x="2" y="13" width="12" height="2" fill="#64748b"/>
+              <rect x="3" y="13" width="10" height="1" fill="#94a3b8"/>
+              <rect x="5" y="13" width="6" height="1" fill="#e2e8f0"/>
+            </svg>
+          </span>
+          <span class="tab-short-name">Sci-fi Entrance II</span>
+        </button>
+
+        <!-- Sci-fi Background II -->
+        <button
+          type="button"
+          role="tab"
+          class="farmable-tab"
+          data-item="scifi_bg"
+          aria-selected="false"
+          onclick="window.selectFarmable('scifi_bg')"
+          title="Sci-fi Background II"
+        >
+          <span class="sprite-box">
+            <svg class="sprite-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="1" y="1" width="14" height="14" fill="#1e293b"/>
+              <rect x="2" y="2" width="4" height="3" fill="#475569"/>
+              <rect x="7" y="2" width="7" height="3" fill="#475569"/>
+              <rect x="2" y="6" width="4" height="8" fill="#475569"/>
+              <rect x="7" y="6" width="7" height="8" fill="#475569"/>
+              <rect x="2" y="2" width="4" height="1" fill="#64748b"/>
+              <rect x="7" y="2" width="7" height="1" fill="#64748b"/>
+              <rect x="2" y="6" width="4" height="1" fill="#64748b"/>
+              <rect x="7" y="6" width="7" height="1" fill="#64748b"/>
+              <rect x="3" y="3" width="1" height="1" fill="#0f172a"/>
+              <rect x="5" y="3" width="1" height="1" fill="#0f172a"/>
+              <rect x="8" y="3" width="1" height="1" fill="#0f172a"/>
+              <rect x="13" y="3" width="1" height="1" fill="#0f172a"/>
+              <rect x="3" y="7" width="1" height="1" fill="#0f172a"/>
+              <rect x="5" y="7" width="1" height="1" fill="#0f172a"/>
+              <rect x="3" y="13" width="1" height="1" fill="#0f172a"/>
+              <rect x="5" y="13" width="1" height="1" fill="#0f172a"/>
+              <rect x="8" y="7" width="1" height="1" fill="#0f172a"/>
+              <rect x="13" y="7" width="1" height="1" fill="#0f172a"/>
+              <rect x="8" y="13" width="1" height="1" fill="#0f172a"/>
+              <rect x="13" y="13" width="1" height="1" fill="#0f172a"/>
+            </svg>
+          </span>
+          <span class="tab-short-name">Sci-fi Background II</span>
+        </button>
+
+        <!-- Sunset Wallpaper -->
+        <button
+          type="button"
+          role="tab"
+          class="farmable-tab"
+          data-item="sunset"
+          aria-selected="false"
+          onclick="window.selectFarmable('sunset')"
+          title="Sunset Wallpaper"
+        >
+          <span class="sprite-box">
+            <svg class="sprite-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="1" y="1" width="14" height="8" fill="#f59e0b"/>
+              <rect x="1" y="9" width="14" height="6" fill="#fcd34d"/>
+              <rect x="1" y="1" width="2" height="3" fill="#9a3412"/>
+              <rect x="1" y="2" width="2" height="1" fill="#ea580c"/>
+              <rect x="10" y="2" width="5" height="3" fill="#9a3412"/>
+              <rect x="8" y="3" width="7" height="2" fill="#9a3412"/>
+              <rect x="10" y="2" width="5" height="2" fill="#ea580c"/>
+              <rect x="9" y="3" width="5" height="1" fill="#fb923c"/>
+              <rect x="6" y="7" width="3" height="1" fill="#9a3412"/>
+              <rect x="4" y="8" width="6" height="1" fill="#9a3412"/>
+              <rect x="3" y="9" width="8" height="3" fill="#9a3412"/>
+              <rect x="4" y="12" width="6" height="1" fill="#9a3412"/>
+              <rect x="5" y="8" width="4" height="1" fill="#fb923c"/>
+              <rect x="4" y="9" width="6" height="2" fill="#ea580c"/>
+              <rect x="4" y="11" width="6" height="1" fill="#c2410c"/>
+            </svg>
+          </span>
+          <span class="tab-short-name">Sunset Wallpaper</span>
+        </button>
+      </div>
+
+      <!-- Prompt Asking Whether to Open Block Details -->
+      <div id="detailPromptBanner" class="detail-prompt-banner" role="region" aria-label="Block Details Confirmation">
+        <div class="detail-prompt-text">
+          <span>Selected <span id="detailPromptBlockName" class="detail-prompt-name">Cyberpunk Chair</span></span>
+        </div>
+        <div class="detail-prompt-actions">
+          <button type="button" class="btn-prompt-yes" onclick="window.confirmOpenBlockModal()">Open Details</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Skill Upgrades Section -->
+    <section class="selector-strip" aria-label="Skill Upgrades">
+      <div class="skills-header">
+        <div class="selector-label">Skill Upgrades <span id="activeSkillCount" style="color: var(--green);">(0 / 11 Active)</span></div>
+        <div class="skills-actions">
+          <button type="button" class="btn-mini btn-select-all" onclick="window.toggleAllSkills(true)">Select All</button>
+          <button type="button" class="btn-mini btn-clear-all" onclick="window.toggleAllSkills(false)">Clear</button>
+        </div>
+      </div>
+      <div id="skillsGrid" class="skills-grid">
+        <!-- 1. Apprentice Crafter -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="apprentice"
+          aria-pressed="false"
+          onclick="window.toggleSkill('apprentice')"
+          title="Apprentice Crafter: Harvesting trees grants +15% more XP"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="7" cy="9" r="5" fill="#2563eb"/>
+              <circle cx="7" cy="9" r="4" fill="#38bdf8"/>
+              <rect x="4" y="8" width="1" height="2" fill="#ffffff"/>
+              <rect x="6" y="8" width="1" height="2" fill="#ffffff"/>
+              <rect x="5" y="9" width="1" height="1" fill="#ffffff"/>
+              <rect x="8" y="8" width="2" height="1" fill="#ffffff"/>
+              <rect x="8" y="9" width="1" height="2" fill="#ffffff"/>
+              <rect x="11" y="2" width="2" height="5" fill="#4ade80"/>
+              <rect x="10" y="3" width="4" height="2" fill="#4ade80"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Apprentice Crafter</span>
+            <span class="skill-effect">+15% Harvest XP</span>
+          </span>
+        </button>
+
+        <!-- 2. Experienced Crafter -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="experienced"
+          aria-pressed="false"
+          onclick="window.toggleSkill('experienced')"
+          title="Experienced Crafter: Harvesting trees grants +10% more XP"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="7" cy="9" r="5" fill="#1d4ed8"/>
+              <circle cx="7" cy="9" r="4" fill="#60a5fa"/>
+              <rect x="2" y="2" width="4" height="1" fill="#e2e8f0"/>
+              <rect x="3" y="3" width="1" height="2" fill="#e2e8f0"/>
+              <rect x="5" y="3" width="1" height="2" fill="#e2e8f0"/>
+              <rect x="2" y="5" width="4" height="1" fill="#e2e8f0"/>
+              <rect x="4" y="8" width="1" height="2" fill="#ffffff"/>
+              <rect x="6" y="8" width="1" height="2" fill="#ffffff"/>
+              <rect x="5" y="9" width="1" height="1" fill="#ffffff"/>
+              <rect x="8" y="8" width="2" height="1" fill="#ffffff"/>
+              <rect x="8" y="9" width="1" height="2" fill="#ffffff"/>
+              <rect x="11" y="2" width="2" height="5" fill="#4ade80"/>
+              <rect x="10" y="3" width="4" height="2" fill="#4ade80"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Experienced Crafter</span>
+            <span class="skill-effect">+10% Harvest XP</span>
+          </span>
+        </button>
+
+        <!-- 3. Blooming Business -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="blooming"
+          aria-pressed="false"
+          onclick="window.toggleSkill('blooming')"
+          title="Blooming Business: Harvesting tables drops 1 more item"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="11" y="1" width="2" height="1" fill="#14532d"/>
+              <rect x="10" y="2" width="4" height="1" fill="#166534"/>
+              <rect x="9" y="3" width="6" height="1" fill="#166534"/>
+              <rect x="8" y="4" width="8" height="1" fill="#14532d"/>
+              <rect x="10" y="5" width="4" height="3" fill="#14532d"/>
+              <rect x="11" y="2" width="2" height="1" fill="#86efac"/>
+              <rect x="10" y="3" width="4" height="1" fill="#4ade80"/>
+              <rect x="9" y="4" width="6" height="1" fill="#22c55e"/>
+              <rect x="11" y="4" width="1" height="3" fill="#86efac"/>
+              <rect x="12" y="4" width="1" height="3" fill="#22c55e"/>
+              <rect x="2" y="7" width="12" height="1" fill="#7c2d12"/>
+              <rect x="2" y="8" width="1" height="7" fill="#7c2d12"/>
+              <rect x="13" y="8" width="1" height="7" fill="#7c2d12"/>
+              <rect x="5" y="12" width="6" height="1" fill="#7c2d12"/>
+              <rect x="5" y="13" width="1" height="2" fill="#7c2d12"/>
+              <rect x="10" y="13" width="1" height="2" fill="#7c2d12"/>
+              <rect x="3" y="8" width="10" height="4" fill="#d97706"/>
+              <rect x="3" y="8" width="10" height="1" fill="#fbbf24"/>
+              <rect x="3" y="9" width="10" height="2" fill="#f59e0b"/>
+              <rect x="3" y="12" width="2" height="3" fill="#d97706"/>
+              <rect x="11" y="12" width="2" height="3" fill="#d97706"/>
+              <rect x="4" y="12" width="1" height="3" fill="#b45309"/>
+              <rect x="11" y="12" width="1" height="3" fill="#b45309"/>
+              <rect x="4" y="9" width="2" height="2" fill="#ffffff"/>
+              <rect x="5" y="10" width="1" height="1" fill="#1e293b"/>
+              <rect x="10" y="9" width="2" height="2" fill="#ffffff"/>
+              <rect x="10" y="10" width="1" height="1" fill="#1e293b"/>
+              <rect x="7" y="10" width="2" height="1" fill="#9a3412"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Blooming Business</span>
+            <span class="skill-effect">+1 Item per Table</span>
+          </span>
+        </button>
+
+        <!-- 4. Economically Sustainable I -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="eco1"
+          aria-pressed="false"
+          onclick="window.toggleSkill('eco1')"
+          title="Economically Sustainable I: Harvesting rarity 60+ trees drops +1 coin"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="8" cy="8" r="5" fill="#d97706"/>
+              <circle cx="8" cy="8" r="4" fill="#facc15"/>
+              <rect x="7" y="5" width="2" height="6" fill="#fef08a"/>
+              <rect x="6" y="6" width="1" height="1" fill="#92400e"/>
+              <rect x="9" y="6" width="1" height="1" fill="#92400e"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Econ. Sustainable I</span>
+            <span class="skill-effect">+1 Coin (Rarity 60+)</span>
+          </span>
+        </button>
+
+        <!-- 5. Economically Sustainable II -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="eco2"
+          aria-pressed="false"
+          onclick="window.toggleSkill('eco2')"
+          title="Economically Sustainable II: Harvesting rarity 40+ trees drops +1 coin"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="9" cy="9" r="5" fill="#d97706"/>
+              <circle cx="9" cy="9" r="4" fill="#facc15"/>
+              <rect x="8" y="6" width="2" height="6" fill="#fef08a"/>
+              <rect x="2" y="2" width="4" height="1" fill="#ffffff"/>
+              <rect x="3" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="5" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="2" y="5" width="4" height="1" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Econ. Sustainable II</span>
+            <span class="skill-effect">+1 Coin (Rarity 40+)</span>
+          </span>
+        </button>
+
+        <!-- 6. Wealthy Puncher I -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="punch1"
+          aria-pressed="false"
+          onclick="window.toggleSkill('punch1')"
+          title="Wealthy Puncher I: Breaking blocks gives a chance for +2 bonus coins"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="4" y="4" width="7" height="1" fill="#c2410c"/>
+              <rect x="2" y="5" width="11" height="1" fill="#c2410c"/>
+              <rect x="2" y="6" width="12" height="5" fill="#c2410c"/>
+              <rect x="3" y="11" width="10" height="1" fill="#c2410c"/>
+              <rect x="4" y="12" width="7" height="1" fill="#c2410c"/>
+              <rect x="4" y="5" width="7" height="7" fill="#fb923c"/>
+              <rect x="3" y="6" width="8" height="5" fill="#fb923c"/>
+              <rect x="4" y="6" width="5" height="4" fill="#fdba74"/>
+              <rect x="5" y="7" width="3" height="2" fill="#fed7aa"/>
+              <rect x="7" y="6" width="1" height="2" fill="#ea580c"/>
+              <rect x="6" y="8" width="1" height="3" fill="#ea580c"/>
+              <rect x="10" y="6" width="3" height="1" fill="#fdba74"/>
+              <rect x="10" y="7" width="3" height="1" fill="#c2410c"/>
+              <rect x="10" y="8" width="3" height="1" fill="#fb923c"/>
+              <rect x="10" y="9" width="3" height="1" fill="#c2410c"/>
+              <rect x="10" y="10" width="3" height="1" fill="#fb923c"/>
+              <rect x="10" y="6" width="1" height="5" fill="#c2410c"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Wealthy Puncher I</span>
+            <span class="skill-effect">+2 Bonus Coin Unlock</span>
+          </span>
+        </button>
+
+        <!-- 7. Wealthy Puncher II -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="punch2"
+          aria-pressed="false"
+          onclick="window.toggleSkill('punch2')"
+          title="Wealthy Puncher II: Increases bonus coin chance by +10%"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="4" y="5" width="7" height="1" fill="#c2410c"/>
+              <rect x="2" y="6" width="11" height="1" fill="#c2410c"/>
+              <rect x="2" y="7" width="12" height="5" fill="#c2410c"/>
+              <rect x="3" y="12" width="10" height="1" fill="#c2410c"/>
+              <rect x="4" y="13" width="7" height="1" fill="#c2410c"/>
+              <rect x="4" y="6" width="7" height="7" fill="#fb923c"/>
+              <rect x="3" y="7" width="8" height="5" fill="#fb923c"/>
+              <rect x="4" y="7" width="5" height="4" fill="#fdba74"/>
+              <rect x="5" y="8" width="3" height="2" fill="#fed7aa"/>
+              <rect x="7" y="7" width="1" height="2" fill="#ea580c"/>
+              <rect x="6" y="9" width="1" height="3" fill="#ea580c"/>
+              <rect x="10" y="7" width="3" height="1" fill="#fdba74"/>
+              <rect x="10" y="8" width="3" height="1" fill="#c2410c"/>
+              <rect x="10" y="9" width="3" height="1" fill="#fb923c"/>
+              <rect x="10" y="10" width="3" height="1" fill="#c2410c"/>
+              <rect x="10" y="11" width="3" height="1" fill="#fb923c"/>
+              <rect x="10" y="7" width="1" height="5" fill="#c2410c"/>
+              <rect x="2" y="2" width="5" height="1" fill="#ffffff"/>
+              <rect x="3" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="5" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="2" y="5" width="5" height="1" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Wealthy Puncher II</span>
+            <span class="skill-effect">+10% Bonus Coin</span>
+          </span>
+        </button>
+
+        <!-- 8. Wealthy Puncher III -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="punch3"
+          aria-pressed="false"
+          onclick="window.toggleSkill('punch3')"
+          title="Wealthy Puncher III: Increases bonus coin chance by +10%"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="4" y="5" width="7" height="1" fill="#c2410c"/>
+              <rect x="2" y="6" width="11" height="1" fill="#c2410c"/>
+              <rect x="2" y="7" width="12" height="5" fill="#c2410c"/>
+              <rect x="3" y="12" width="10" height="1" fill="#c2410c"/>
+              <rect x="4" y="13" width="7" height="1" fill="#c2410c"/>
+              <rect x="4" y="6" width="7" height="7" fill="#fb923c"/>
+              <rect x="3" y="7" width="8" height="5" fill="#fb923c"/>
+              <rect x="4" y="7" width="5" height="4" fill="#fdba74"/>
+              <rect x="5" y="8" width="3" height="2" fill="#fed7aa"/>
+              <rect x="7" y="7" width="1" height="2" fill="#ea580c"/>
+              <rect x="6" y="9" width="1" height="3" fill="#ea580c"/>
+              <rect x="10" y="7" width="3" height="1" fill="#fdba74"/>
+              <rect x="10" y="8" width="3" height="1" fill="#c2410c"/>
+              <rect x="10" y="9" width="3" height="1" fill="#fb923c"/>
+              <rect x="10" y="10" width="3" height="1" fill="#c2410c"/>
+              <rect x="10" y="11" width="3" height="1" fill="#fb923c"/>
+              <rect x="10" y="7" width="1" height="5" fill="#c2410c"/>
+              <rect x="1" y="2" width="7" height="1" fill="#ffffff"/>
+              <rect x="2" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="4" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="6" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="1" y="5" width="7" height="1" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Wealthy Puncher III</span>
+            <span class="skill-effect">+10% Bonus Coin</span>
+          </span>
+        </button>
+
+        <!-- 9. Hidden Riches I -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="riches1"
+          aria-pressed="false"
+          onclick="window.toggleSkill('riches1')"
+          title="Hidden Riches I: Increase bonus coins received by 5"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="3" y="12" width="2" height="2" fill="#78350f"/>
+              <rect x="4" y="11" width="2" height="2" fill="#92400e"/>
+              <rect x="5" y="10" width="2" height="2" fill="#b45309"/>
+              <rect x="7" y="2" width="5" height="1" fill="#94a3b8"/>
+              <rect x="6" y="3" width="7" height="1" fill="#cbd5e1"/>
+              <rect x="5" y="4" width="9" height="5" fill="#94a3b8"/>
+              <rect x="6" y="9" width="7" height="1" fill="#64748b"/>
+              <rect x="7" y="10" width="5" height="1" fill="#64748b"/>
+              <rect x="7" y="4" width="5" height="5" fill="#e2e8f0"/>
+              <rect x="8" y="4" width="4" height="4" fill="#ffffff"/>
+              <rect x="6" y="5" width="1" height="3" fill="#cbd5e1"/>
+              <rect x="12" y="5" width="1" height="3" fill="#cbd5e1"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Hidden Riches I</span>
+            <span class="skill-effect">+5 Bonus Coins</span>
+          </span>
+        </button>
+
+        <!-- 10. Hidden Riches II -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="riches2"
+          aria-pressed="false"
+          onclick="window.toggleSkill('riches2')"
+          title="Hidden Riches II: Increase bonus coins received by 3"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="4" y="12" width="2" height="2" fill="#78350f"/>
+              <rect x="5" y="11" width="2" height="2" fill="#92400e"/>
+              <rect x="6" y="10" width="2" height="2" fill="#b45309"/>
+              <rect x="8" y="3" width="5" height="1" fill="#94a3b8"/>
+              <rect x="7" y="4" width="7" height="1" fill="#cbd5e1"/>
+              <rect x="6" y="5" width="9" height="4" fill="#94a3b8"/>
+              <rect x="7" y="9" width="7" height="1" fill="#64748b"/>
+              <rect x="8" y="10" width="5" height="1" fill="#64748b"/>
+              <rect x="8" y="5" width="5" height="4" fill="#e2e8f0"/>
+              <rect x="9" y="5" width="4" height="3" fill="#ffffff"/>
+              <rect x="1" y="2" width="5" height="1" fill="#ffffff"/>
+              <rect x="2" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="4" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="1" y="5" width="5" height="1" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Hidden Riches II</span>
+            <span class="skill-effect">+3 Bonus Coins</span>
+          </span>
+        </button>
+
+        <!-- 11. Hidden Riches IV -->
+        <button
+          type="button"
+          class="skill-btn"
+          data-skill="riches4"
+          aria-pressed="false"
+          onclick="window.toggleSkill('riches4')"
+          title="Hidden Riches IV: Increase bonus coins received by 2"
+        >
+          <span class="skill-icon-box">
+            <svg class="skill-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="4" y="12" width="2" height="2" fill="#78350f"/>
+              <rect x="5" y="11" width="2" height="2" fill="#92400e"/>
+              <rect x="6" y="10" width="2" height="2" fill="#b45309"/>
+              <rect x="8" y="3" width="5" height="1" fill="#94a3b8"/>
+              <rect x="7" y="4" width="7" height="1" fill="#cbd5e1"/>
+              <rect x="6" y="5" width="9" height="4" fill="#94a3b8"/>
+              <rect x="7" y="9" width="7" height="1" fill="#64748b"/>
+              <rect x="8" y="10" width="5" height="1" fill="#64748b"/>
+              <rect x="8" y="5" width="5" height="4" fill="#e2e8f0"/>
+              <rect x="9" y="5" width="4" height="3" fill="#ffffff"/>
+              <rect x="1" y="2" width="2" height="1" fill="#ffffff"/>
+              <rect x="1" y="3" width="1" height="2" fill="#ffffff"/>
+              <rect x="1" y="5" width="2" height="1" fill="#ffffff"/>
+              <rect x="4" y="2" width="1" height="3" fill="#ffffff"/>
+              <rect x="6" y="2" width="1" height="3" fill="#ffffff"/>
+              <rect x="5" y="5" width="1" height="1" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="skill-info">
+            <span class="skill-name">Hidden Riches IV</span>
+            <span class="skill-effect">+2 Bonus Coins</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Split: Input & Constants | 1-Cycle Harvest & Break Summary -->
+    <div class="workspace-grid">
+      <!-- Left Panel: Total Fragments Input & Item Stats -->
+      <section class="inset-panel" aria-label="Fragment Input and Constants">
+        <div class="section-heading">
+          <span>Starting Fragments</span>
+          <span class="cell-badge">INPUT</span>
+        </div>
+
+        <div class="input-group">
+          <div class="input-header-row">
+            <label for="fragInput">Total Fragments</label>
+          </div>
+
+          <div class="gold-input-box">
+            <input
+              id="fragInput"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="1000000000"
+              step="1"
+              value="10738"
+              oninput="window.handleFragInput()"
+              onchange="window.setFragments(this.value)"
+              aria-label="Total Fragments"
+            />
+            <div class="step-controls">
+              <button
+                type="button"
+                class="btn-game btn-step btn-step-minus"
+                data-step="-2"
+                onclick="window.stepFragments(-2)"
+                aria-label="Subtract 2 fragments"
+              >-2</button>
+              <button
+                type="button"
+                class="btn-game btn-step btn-step-plus"
+                data-step="2"
+                onclick="window.stepFragments(2)"
+                aria-label="Add 2 fragments"
+              >+2</button>
+            </div>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Quick Fragment Stacks">
+            <button type="button" class="btn-game preset-btn" data-val="50" onclick="window.setFragments(50)">50</button>
+            <button type="button" class="btn-game preset-btn" data-val="200" onclick="window.setFragments(200)">200</button>
+            <button type="button" class="btn-game preset-btn" data-val="1000" onclick="window.setFragments(1000)">1,000</button>
+            <button type="button" class="btn-game preset-btn" data-val="5000" onclick="window.setFragments(5000)">5,000</button>
+            <button type="button" class="btn-game preset-btn active" data-val="10738" onclick="window.setFragments(10738)" title="5,369 trees × 2">10,738 (FULL FARM)</button>
+          </div>
+
+          <div id="inputMeta" class="input-meta">
+            5,369 trees
+          </div>
+        </div>
+
+        <div class="param-list" aria-label="Block Farming Parameters">
+          <div class="param-row">
+            <span class="param-key">Selected Block</span>
+            <span id="paramBlockName" class="param-val">Cyberpunk Chair</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">Rarity &amp; Farmable</span>
+            <span id="paramRarity" class="param-val">Rarity 143 • Farmable</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">Craft Time</span>
+            <span id="paramCraftTime" class="param-val">9d 15h</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">Growth Ratio</span>
+            <span id="paramGrowthRatio" class="param-val">2 Frags → 9 Blocks</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">Fragment Drop Chance</span>
+            <span class="param-val gold">29% per Block</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">Coins per Break</span>
+            <span id="paramCoins" class="param-val gold">16–16 (14.4 avg)</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">Tree Harvest XP</span>
+            <span id="paramHarvestXp" class="param-val">29 XP / tree</span>
+          </div>
+          <div class="param-row">
+            <span class="param-key">Block Break XP</span>
+            <span id="paramBreakXp" class="param-val">29 XP / block</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: 1-Cycle Projected Results -->
+      <section class="inset-panel" aria-label="1-Cycle Projected Results">
+        <div class="section-heading">
+          <span>1-Cycle Projected Results</span>
+          <span class="pill-xp">Harvest + Break Included</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="stat-box">
+            <div class="stat-label">Blocks Grown</div>
+            <div id="sumBlocks" class="stat-value">48,321</div>
+            <div id="sumTreesLeftover" class="stat-sub">5,369 trees</div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-top">
+              <span class="stat-label">Projected Total XP</span>
+              <span id="sumBonusXpBadge" class="gain-pill">+0 Bonus XP</span>
+            </div>
+            <div id="sumTotalXp" class="stat-value">1,557,010</div>
+            <div id="sumXpBreakdown" class="stat-sub">Harvest: 155,701 + Break: 1,401,309</div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-top">
+              <span class="stat-label">Projected Coins</span>
+              <span id="sumBonusCoinsBadge" class="gain-pill">+0 Bonus Coins</span>
+            </div>
+            <div id="sumCoins" class="stat-value gold">695,822</div>
+            <div id="sumCoinsRange" class="stat-sub">Non-zero range: 695,822 – 695,822</div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-top">
+              <span class="stat-label">Ending Fragments</span>
+              <span id="sumGainBadge" class="gain-pill">+3,275.1 (+30.5%)</span>
+            </div>
+            <div id="sumEndFrags" class="stat-value green">14,013.1</div>
+            <div id="sumFragsBreakdown" class="stat-sub">14,013.1 dropped</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Panel: Multi-Cycle Replanting Projection -->
+    <section class="inset-panel" aria-label="Multi-Cycle Replanting Projection">
+      <div class="section-heading">
+        <span>Multi-Cycle Replanting Projection</span>
+        <div class="table-controls">
+          <div class="cycle-group" role="group" aria-label="Select Cycle Count">
+            <button type="button" class="btn-game seg-btn" data-cycles="5" onclick="window.setCycles(5)">5 Cycles</button>
+            <button type="button" class="btn-game seg-btn active" data-cycles="10" onclick="window.setCycles(10)">10 Cycles</button>
+            <button type="button" class="btn-game seg-btn" data-cycles="20" onclick="window.setCycles(20)">20 Cycles</button>
+          </div>
+          <button type="button" id="generatePdfBtn" class="btn-game copy-btn" onclick="window.generatePDF()">Generate PDF</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="proj-table">
+          <thead>
+            <tr>
+              <th>Cycle #</th>
+              <th>Start Frags</th>
+              <th>Trees</th>
+              <th>Blocks</th>
+              <th>Coins</th>
+              <th>Harvest XP</th>
+              <th>Break XP</th>
+              <th>Total XP</th>
+              <th>Ending Frags</th>
+              <th>Net Gain</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot id="tableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom Disclaimer Notice -->
+    <footer class="app-disclaimer" role="note">
+      <span class="disclaimer-tag">Beta</span>
+      <span>Disclaimer: This calculator is still in testing, projected figures are estimates and may not be 100% accurate. Built by Vaun.</span>
+    </footer>
+  </main>
+
+  <!-- Block Detail Pop-Up Modal -->
+  <div
+    id="blockDetailModal"
+    class="block-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalBlockTitle"
+    onclick="window.handleModalBackdropClick(event)"
+  >
+    <div class="block-modal-card">
+      <div class="block-modal-header">
+        <div class="block-modal-hero">
+          <div id="modalBlockSprite" class="block-modal-sprite" aria-hidden="true"></div>
+          <div class="block-modal-titles">
+            <div id="modalBlockTitle" class="block-modal-title">Cyberpunk Chair</div>
+            <div id="modalBlockRarity" class="block-modal-rarity">Rarity: 143</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="block-modal-close"
+          onclick="window.closeBlockModal()"
+          aria-label="Close block details"
+        >Close</button>
+      </div>
+
+      <div class="block-modal-badges">
+        <span id="modalFarmableChip" class="block-info-chip">This item can be farmed.</span>
+        <span id="modalCraftTimeChip" class="block-info-chip gold">Takes 9d 15h to craft.</span>
+      </div>
+
+      <div class="craft-skill-box" aria-label="Selectable Crafting Skills">
+        <div class="craft-skill-header">
+          <span class="craft-skill-heading">Crafting Speed Skills</span>
+        </div>
+        <div class="craft-skill-list">
+          <button
+            type="button"
+            id="craftSkill1Btn"
+            class="craft-skill-btn"
+            aria-pressed="false"
+            onclick="window.toggleCraftSkill('craft1')"
+          >
+            <span class="craft-skill-left">
+              <span class="craft-clock-badge" aria-hidden="true">
+                <svg class="craft-clock-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="4" y="2" width="8" height="12" fill="#94a3b8"/>
+                  <rect x="3" y="3" width="10" height="10" fill="#cbd5e1"/>
+                  <rect x="2" y="4" width="12" height="8" fill="#94a3b8"/>
+                  <rect x="5" y="3" width="6" height="10" fill="#f8fafc"/>
+                  <rect x="3" y="5" width="10" height="6" fill="#f8fafc"/>
+                  <rect x="4" y="4" width="8" height="8" fill="#ffffff"/>
+                  <rect x="7" y="4" width="2" height="5" fill="#1e293b"/>
+                  <rect x="8" y="7" width="3" height="1" fill="#ef4444"/>
+                  <rect x="9" y="6" width="1" height="1" fill="#ef4444"/>
+                </svg>
+              </span>
+              <span class="craft-skill-text">
+                <span class="craft-skill-title-row">
+                  <span class="craft-skill-name">Efficient Craftsmanship I</span>
+                </span>
+                <span class="craft-skill-desc">Crafting times are 5% faster.</span>
+              </span>
+            </span>
+            <span id="craftSkill1Pill" class="craft-select-pill">Select</span>
+          </button>
+
+          <button
+            type="button"
+            id="craftSkill2Btn"
+            class="craft-skill-btn"
+            aria-pressed="false"
+            onclick="window.toggleCraftSkill('craft2')"
+          >
+            <span class="craft-skill-left">
+              <span class="craft-clock-badge" aria-hidden="true">
+                <svg class="craft-clock-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5" y="3" width="8" height="11" fill="#94a3b8"/>
+                  <rect x="4" y="4" width="10" height="9" fill="#cbd5e1"/>
+                  <rect x="3" y="5" width="12" height="7" fill="#94a3b8"/>
+                  <rect x="6" y="4" width="6" height="9" fill="#f8fafc"/>
+                  <rect x="4" y="6" width="10" height="5" fill="#f8fafc"/>
+                  <rect x="5" y="5" width="8" height="7" fill="#ffffff"/>
+                  <rect x="8" y="5" width="2" height="4" fill="#1e293b"/>
+                  <rect x="9" y="8" width="3" height="1" fill="#ef4444"/>
+                  <rect x="10" y="7" width="1" height="1" fill="#ef4444"/>
+                  <rect x="1" y="2" width="5" height="1" fill="#ffffff"/>
+                  <rect x="2" y="3" width="1" height="2" fill="#ffffff"/>
+                  <rect x="4" y="3" width="1" height="2" fill="#ffffff"/>
+                  <rect x="1" y="5" width="5" height="1" fill="#ffffff"/>
+                </svg>
+              </span>
+              <span class="craft-skill-text">
+                <span class="craft-skill-title-row">
+                  <span class="craft-skill-name">Efficient Craftsmanship II</span>
+                </span>
+                <span class="craft-skill-desc">Crafting times are 5% faster.</span>
+              </span>
+            </span>
+            <span id="craftSkill2Pill" class="craft-select-pill">Select</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="block-modal-grid">
+        <div class="block-modal-row">
+          <span class="block-modal-key">Coin Drop Range</span>
+          <span id="modalCoinRange" class="block-modal-val gold">16–16 coins</span>
+        </div>
+        <div class="block-modal-row">
+          <span class="block-modal-key">Effective Avg Coins / Block</span>
+          <span id="modalAvgCoins" class="block-modal-val gold">14.4 coins</span>
+        </div>
+        <div class="block-modal-row">
+          <span class="block-modal-key">Growth Ratio</span>
+          <span id="modalGrowthRatio" class="block-modal-val">2 Frags → 9 Blocks</span>
+        </div>
+        <div class="block-modal-row">
+          <span class="block-modal-key">Fragment Drop Chance</span>
+          <span id="modalFragChance" class="block-modal-val green">29% per Block</span>
+        </div>
+        <div class="block-modal-row">
+          <span class="block-modal-key">Tree Harvest XP</span>
+          <span id="modalHarvestXp" class="block-modal-val">29 XP / tree</span>
+        </div>
+        <div class="block-modal-row">
+          <span class="block-modal-key">Block Break XP</span>
+          <span id="modalBreakXp" class="block-modal-val">29 XP / block</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var MAX_FRAGMENTS = 1000000000;
+      var MAX_CYCLES = 200;
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      var FARMABLES = {
+        cyber_chair: {
+          id: 'cyber_chair',
+          name: 'Cyberpunk Chair',
+          rarity: 143,
+          craftTime: '9d 15h',
+          farmable: true,
+          fragsPerTree: 2,
+          blocksPerTree: 9,
+          xpPerAction: 29,
+          avgCoins: 14.4,
+          coinMin: 16,
+          coinMax: 16,
+          fragDropRate: 0.29,
+          coinParamText: '16–16 (14.4 avg)'
+        },
+        scifi_ent: {
+          id: 'scifi_ent',
+          name: 'Sci-fi Entrance II',
+          rarity: 139,
+          craftTime: '9d 9h',
+          farmable: true,
+          fragsPerTree: 2,
+          blocksPerTree: 9,
+          xpPerAction: 28,
+          avgCoins: 14.0,
+          coinMin: 14,
+          coinMax: 16,
+          fragDropRate: 0.29,
+          coinParamText: '14–16 (14 avg)'
+        },
+        scifi_bg: {
+          id: 'scifi_bg',
+          name: 'Sci-fi Background II',
+          rarity: 110,
+          craftTime: '7d 10h',
+          farmable: true,
+          fragsPerTree: 2,
+          blocksPerTree: 9,
+          xpPerAction: 23,
+          avgCoins: 11.2,
+          coinMin: 12,
+          coinMax: 14,
+          fragDropRate: 0.29,
+          coinParamText: '12–14 (11.2 avg)'
+        },
+        sunset: {
+          id: 'sunset',
+          name: 'Sunset Wallpaper',
+          rarity: 43,
+          craftTime: '5h 22m',
+          farmable: true,
+        fragsPerTree: 2,
+        blocksPerTree: 9,
+        xpPerAction: 9,
+        avgCoins: 4.5,
+        coinMin: 8,
+        coinMax: 12,
+        fragDropRate: 0.29,
+        coinParamText: '8–12 (4.5 avg)'
+      }
+    };
+
+    var state = {
+      selectedItem: 'cyber_chair',
+      fragments: 10738,
+      cycles: 10,
+      showDetailPrompt: false,
+      skills: {
+          apprentice: false,
+          experienced: false,
+          blooming: false,
+          eco1: false,
+          eco2: false,
+          punch1: false,
+          punch2: false,
+          punch3: false,
+          riches1: false,
+          riches2: false,
+          riches4: false,
+          craft1: false,
+          craft2: false
+        }
+      };
+
+      function fmtInt(n) {
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      function fmtDec(n) {
+        var rounded = Math.round(n * 10) / 10;
+        return rounded.toLocaleString('en-US', {
+          minimumFractionDigits: rounded % 1 === 0 ? 0 : 1,
+          maximumFractionDigits: 1
+        });
+      }
+
+      function getSanitizedFragments(raw) {
+        if (typeof raw === 'string') {
+          raw = raw.replace(/,/g, '').trim();
+        }
+        var num = Number(raw);
+        if (!Number.isFinite(num) || num < 0) return 0;
+        if (num > MAX_FRAGMENTS) return MAX_FRAGMENTS;
+        return Math.floor(num);
+      }
+
+      function sanitizeCycleCount(raw) {
+        var num = Number(raw);
+        if (!Number.isFinite(num) || num < 1) return 10;
+        return Math.max(1, Math.min(MAX_CYCLES, Math.floor(num)));
+      }
+
+      function parseCraftMinutes(timeStr) {
+        var days = 0;
+        var hours = 0;
+        var mins = 0;
+        var dMatch = timeStr.match(/(\d+)\s*d/i);
+        var hMatch = timeStr.match(/(\d+)\s*h/i);
+        var mMatch = timeStr.match(/(\d+)\s*m/i);
+        if (dMatch) days = Number(dMatch[1]);
+        if (hMatch) hours = Number(hMatch[1]);
+        if (mMatch) mins = Number(mMatch[1]);
+        return days * 1440 + hours * 60 + mins;
+      }
+
+      function formatCraftMinutes(totalMinutes) {
+        var rounded = Math.max(0, Math.round(totalMinutes));
+        var days = Math.floor(rounded / 1440);
+        var rem = rounded % 1440;
+        var hours = Math.floor(rem / 60);
+        var mins = rem % 60;
+        var parts = [];
+        if (days > 0) parts.push(days + 'd');
+        if (hours > 0) parts.push(hours + 'h');
+        if (mins > 0 || parts.length === 0) parts.push(mins + 'm');
+        return parts.join(' ');
+    }
+
+    function getEffectiveCraftTimeText(item) {
+      var speedBonus = (state.skills.craft1 ? 0.05 : 0) + (state.skills.craft2 ? 0.05 : 0);
+      if (speedBonus <= 0) return item.craftTime;
+      var baseMins = parseCraftMinutes(item.craftTime);
+      var reducedMins = baseMins * (1 - speedBonus);
+      return formatCraftMinutes(reducedMins) + ' (-' + Math.round(speedBonus * 100) + '%)';
+    }
+
+      var audioCtx = null;
+
+      function ensureAudioContext() {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playClickSound(freq) {
+        try {
+          var ctx = ensureAudioContext();
+          if (!ctx) return;
+
+          var now = ctx.currentTime;
+          if (playClickSound._lastTime && now - playClickSound._lastTime < 0.035) {
+            return;
+          }
+          playClickSound._lastTime = now;
+
+          var baseFreq = typeof freq === 'number' && freq > 0 ? freq : 540;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.12, now + 0.065);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.085, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } catch (e) {}
+      }
+
+      function playGoldBlockClickSound() {
+        try {
+          var ctx = ensureAudioContext();
+          if (!ctx) return;
+
+          var now = ctx.currentTime;
+
+          // Bright two-note gold coin / block chime (B5 -> E6)
+          var notes = [
+            { freq: 987.77, start: 0, duration: 0.14, peak: 0.11 },
+            { freq: 1318.51, start: 0.055, duration: 0.24, peak: 0.12 }
+          ];
+
+          for (var i = 0; i < notes.length; i++) {
+            var n = notes[i];
+            var osc = ctx.createOscillator();
+            var overtone = ctx.createOscillator();
+            var gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+            overtone.type = 'sine';
+            overtone.frequency.setValueAtTime(n.freq * 2, now + n.start);
+
+            gain.gain.setValueAtTime(0.0001, now + n.start);
+            gain.gain.linearRampToValueAtTime(n.peak, now + n.start + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.duration);
+
+            osc.connect(gain);
+            overtone.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now + n.start);
+            overtone.start(now + n.start);
+            osc.stop(now + n.start + n.duration + 0.01);
+            overtone.stop(now + n.start + n.duration + 0.01);
+          }
+        } catch (e) {}
+      }
+
+      function triggerPop(el) {
+        if (!el) return;
+        el.classList.remove('btn-pop');
+        void el.offsetWidth;
+        el.classList.add('btn-pop');
+      }
+
+      function getEffectiveStats() {
+        var item = FARMABLES[state.selectedItem] || FARMABLES.cyber_chair;
+
+        var xpMultiplier = 1;
+        if (state.skills.apprentice) xpMultiplier += 0.15;
+        if (state.skills.experienced) xpMultiplier += 0.10;
+
+        var blocksPerTree = item.blocksPerTree + (state.skills.blooming ? 1 : 0);
+
+        var treeCoinsPerTree = 0;
+        if (state.skills.eco1 && item.rarity >= 60) treeCoinsPerTree += 1;
+        if (state.skills.eco2 && item.rarity >= 40) treeCoinsPerTree += 1;
+
+        var hasPunch1 = !!state.skills.punch1;
+        var extraPunchChance = (state.skills.punch2 ? 0.10 : 0) + (state.skills.punch3 ? 0.10 : 0);
+        var bonusCoinChance = hasPunch1 ? Math.min(1, 0.25 + extraPunchChance) : 0;
+
+        var bonusCoinAmount =
+          (hasPunch1 ? 2 : 0) +
+          (state.skills.riches1 ? 5 : 0) +
+          (state.skills.riches2 ? 3 : 0) +
+          (state.skills.riches4 ? 2 : 0);
+
+        var hasBonusCoinSkill = hasPunch1 || !!state.skills.riches1 || !!state.skills.riches2 || !!state.skills.riches4;
+        var effectiveAvgCoinsPerBlock = item.avgCoins + bonusCoinChance * bonusCoinAmount;
+
+        // Apprentice & Experienced Crafter apply only to harvesting trees, not breaking blocks.
+        var harvestXpPerTree = item.xpPerAction * xpMultiplier;
+        var breakXpPerBlock = item.xpPerAction;
+
+        return {
+          item: item,
+          xpMultiplier: xpMultiplier,
+          blocksPerTree: blocksPerTree,
+          treeCoinsPerTree: treeCoinsPerTree,
+          bonusCoinChance: bonusCoinChance,
+          bonusCoinAmount: bonusCoinAmount,
+          hasBonusCoinSkill: hasBonusCoinSkill,
+          effectiveAvgCoinsPerBlock: effectiveAvgCoinsPerBlock,
+          harvestXpPerTree: harvestXpPerTree,
+          breakXpPerBlock: breakXpPerBlock
+        };
+      }
+
+      function computeCycle(startFrags, stats) {
+        var item = stats.item;
+        var safeStart = Math.max(0, Number(startFrags) || 0);
+        var trees = Math.floor(safeStart / item.fragsPerTree);
+        var leftoverFrags = safeStart % item.fragsPerTree;
+        var blocks = trees * stats.blocksPerTree;
+
+        var baseHarvestXp = trees * item.xpPerAction;
+        var baseBreakXp = blocks * item.xpPerAction;
+        var harvestXp = trees * stats.harvestXpPerTree;
+        var breakXp = blocks * stats.breakXpPerBlock;
+        var totalXp = harvestXp + breakXp;
+        var bonusXp = Math.max(0, totalXp - (baseHarvestXp + baseBreakXp));
+
+        var baseCoins = blocks * item.avgCoins;
+        var treeCoins = trees * stats.treeCoinsPerTree;
+        var bonusCoins = blocks * stats.bonusCoinChance * stats.bonusCoinAmount + treeCoins;
+        var coins = baseCoins + bonusCoins;
+
+        var droppedFrags = blocks * item.fragDropRate;
+        var endingFrags = leftoverFrags + droppedFrags;
+        var netGain = endingFrags - safeStart;
+
+        return {
+          startFrags: safeStart,
+          trees: trees,
+          leftoverFrags: leftoverFrags,
+          blocks: blocks,
+          harvestXp: harvestXp,
+          breakXp: breakXp,
+          totalXp: totalXp,
+          bonusXp: bonusXp,
+          coins: coins,
+          bonusCoins: bonusCoins,
+          droppedFrags: droppedFrags,
+          endingFrags: endingFrags,
+          netGain: netGain
+        };
+      }
+
+      function render() {
+        var stats = getEffectiveStats();
+        var item = stats.item;
+        var c1 = computeCycle(state.fragments, stats);
+
+        var fragInput = document.getElementById('fragInput');
+        if (fragInput && Number(fragInput.value) !== state.fragments) {
+          fragInput.value = state.fragments;
+        }
+
+        var tabs = document.querySelectorAll('.farmable-tab');
+        for (var t = 0; t < tabs.length; t++) {
+          var isSelected = tabs[t].getAttribute('data-item') === item.id;
+          tabs[t].classList.toggle('active', isSelected);
+          tabs[t].setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        }
+
+        var promptBanner = document.getElementById('detailPromptBanner');
+        var promptName = document.getElementById('detailPromptBlockName');
+        if (promptBanner) {
+          promptBanner.classList.toggle('visible', !!state.showDetailPrompt);
+        }
+        if (promptName) {
+          promptName.textContent = item.name;
+        }
+
+        var activeCount = 0;
+        var skillButtons = document.querySelectorAll('.skill-btn');
+        for (var s = 0; s < skillButtons.length; s++) {
+          var sKey = skillButtons[s].getAttribute('data-skill');
+          var isOn = !!state.skills[sKey];
+          if (isOn) activeCount++;
+          skillButtons[s].classList.toggle('active', isOn);
+          skillButtons[s].setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        }
+
+        var activeSkillCountEl = document.getElementById('activeSkillCount');
+        if (activeSkillCountEl) {
+          activeSkillCountEl.textContent = '(' + activeCount + ' / 11 Active)';
+        }
+
+        var presetBtns = document.querySelectorAll('.preset-btn');
+        for (var p = 0; p < presetBtns.length; p++) {
+          var pVal = Number(presetBtns[p].getAttribute('data-val'));
+          presetBtns[p].classList.toggle('active', pVal === state.fragments);
+        }
+
+        var cycleBtns = document.querySelectorAll('.seg-btn');
+        for (var cy = 0; cy < cycleBtns.length; cy++) {
+          var cVal = Number(cycleBtns[cy].getAttribute('data-cycles'));
+          cycleBtns[cy].classList.toggle('active', cVal === state.cycles);
+        }
+
+        var inputMeta = document.getElementById('inputMeta');
+        if (inputMeta) {
+          inputMeta.textContent = fmtInt(c1.trees) + ' trees' + (c1.leftoverFrags > 0 ? ' (' + c1.leftoverFrags + ' frag left)' : '');
+        }
+
+        var paramBlockName = document.getElementById('paramBlockName');
+        if (paramBlockName) paramBlockName.textContent = item.name;
+
+        var paramRarity = document.getElementById('paramRarity');
+        if (paramRarity) {
+          paramRarity.textContent = 'Rarity ' + item.rarity + ' • ' + (item.farmable ? 'Farmable' : 'Non-Farmable');
+        }
+
+        var paramCraftTime = document.getElementById('paramCraftTime');
+        if (paramCraftTime) paramCraftTime.textContent = getEffectiveCraftTimeText(item);
+
+        var paramGrowthRatio = document.getElementById('paramGrowthRatio');
+        if (paramGrowthRatio) {
+          paramGrowthRatio.textContent = item.fragsPerTree + ' Frags → ' + fmtDec(stats.blocksPerTree) + ' Blocks';
+        }
+
+        var paramCoins = document.getElementById('paramCoins');
+        if (paramCoins) {
+          paramCoins.textContent = stats.hasBonusCoinSkill
+            ? item.coinParamText + ' → ' + fmtDec(stats.effectiveAvgCoinsPerBlock) + ' avg'
+            : item.coinParamText;
+        }
+
+        var paramHarvestXp = document.getElementById('paramHarvestXp');
+        if (paramHarvestXp) {
+          paramHarvestXp.textContent = fmtDec(stats.harvestXpPerTree) + ' XP / tree';
+        }
+
+        var paramBreakXp = document.getElementById('paramBreakXp');
+        if (paramBreakXp) {
+          paramBreakXp.textContent = fmtDec(stats.breakXpPerBlock) + ' XP / block';
+        }
+
+        var sumBlocks = document.getElementById('sumBlocks');
+        if (sumBlocks) sumBlocks.textContent = fmtInt(c1.blocks);
+
+        var sumTreesLeftover = document.getElementById('sumTreesLeftover');
+        if (sumTreesLeftover) sumTreesLeftover.textContent = fmtInt(c1.trees) + ' trees';
+
+        var sumCoins = document.getElementById('sumCoins');
+        if (sumCoins) sumCoins.textContent = fmtInt(c1.coins);
+
+        var minCoins = c1.blocks * item.coinMin + c1.trees * stats.treeCoinsPerTree;
+        var maxCoins = c1.blocks * (item.coinMax + stats.bonusCoinAmount) + c1.trees * stats.treeCoinsPerTree;
+        var sumCoinsRange = document.getElementById('sumCoinsRange');
+        if (sumCoinsRange) {
+          sumCoinsRange.textContent = 'Non-zero range: ' + fmtInt(minCoins) + ' – ' + fmtInt(maxCoins);
+        }
+
+        var sumTotalXp = document.getElementById('sumTotalXp');
+        if (sumTotalXp) sumTotalXp.textContent = fmtInt(c1.totalXp);
+
+        var sumBonusXpBadge = document.getElementById('sumBonusXpBadge');
+        if (sumBonusXpBadge) {
+          sumBonusXpBadge.textContent = '+' + fmtInt(c1.bonusXp) + ' Bonus XP';
+        }
+
+        var sumBonusCoinsBadge = document.getElementById('sumBonusCoinsBadge');
+        if (sumBonusCoinsBadge) {
+          sumBonusCoinsBadge.textContent = '+' + fmtInt(c1.bonusCoins) + ' Bonus Coins';
+        }
+
+        var sumXpBreakdown = document.getElementById('sumXpBreakdown');
+        if (sumXpBreakdown) {
+          sumXpBreakdown.textContent = 'Harvest: ' + fmtInt(c1.harvestXp) + ' + Break: ' + fmtInt(c1.breakXp);
+        }
+
+        var sumEndFrags = document.getElementById('sumEndFrags');
+        if (sumEndFrags) sumEndFrags.textContent = fmtDec(c1.endingFrags);
+
+        var sumFragsBreakdown = document.getElementById('sumFragsBreakdown');
+        if (sumFragsBreakdown) {
+          sumFragsBreakdown.textContent = fmtDec(c1.droppedFrags) + ' dropped';
+        }
+
+        var gainBadge = document.getElementById('sumGainBadge');
+        if (gainBadge) {
+          var pct = c1.startFrags > 0 ? (c1.netGain / c1.startFrags) * 100 : 0;
+          var sign = c1.netGain >= 0 ? '+' : '';
+          gainBadge.textContent = sign + fmtDec(c1.netGain) + ' (' + sign + fmtDec(pct) + '%)';
+          gainBadge.classList.toggle('negative', c1.netGain < 0);
+        }
+
+        var tableBody = document.getElementById('tableBody');
+        var tableFoot = document.getElementById('tableFoot');
+        if (tableBody && tableFoot) {
+          var currFrags = state.fragments;
+          var sumTrees = 0;
+          var sumBlocksTotal = 0;
+          var sumCoinsTotal = 0;
+          var sumHarvestXpTotal = 0;
+          var sumBreakXpTotal = 0;
+          var sumAllXpTotal = 0;
+          var lastEndFrags = currFrags;
+          var bodyHtml = '';
+
+          for (var c = 1; c <= state.cycles; c++) {
+            var res = computeCycle(currFrags, stats);
+            sumTrees += res.trees;
+            sumBlocksTotal += res.blocks;
+            sumCoinsTotal += res.coins;
+            sumHarvestXpTotal += res.harvestXp;
+            sumBreakXpTotal += res.breakXp;
+            sumAllXpTotal += res.totalXp;
+            lastEndFrags = res.endingFrags;
+
+            var rowSign = res.netGain >= 0 ? '+' : '';
+            var gainClass = res.netGain >= 0 ? 'val-gain' : 'val-loss';
+
+            bodyHtml += '<tr>' +
+              '<td>Cycle ' + c + '</td>' +
+              '<td>' + fmtDec(res.startFrags) + '</td>' +
+              '<td>' + fmtInt(res.trees) + '</td>' +
+              '<td>' + fmtInt(res.blocks) + '</td>' +
+              '<td class="val-gold">' + fmtInt(res.coins) + '</td>' +
+              '<td>' + fmtInt(res.harvestXp) + '</td>' +
+              '<td>' + fmtInt(res.breakXp) + '</td>' +
+              '<td>' + fmtInt(res.totalXp) + '</td>' +
+              '<td>' + fmtDec(res.endingFrags) + '</td>' +
+              '<td class="' + gainClass + '">' + rowSign + fmtDec(res.netGain) + '</td>' +
+            '</tr>';
+
+            currFrags = res.endingFrags;
+          }
+
+          tableBody.innerHTML = bodyHtml;
+
+          var totalNet = lastEndFrags - state.fragments;
+          var totalSign = totalNet >= 0 ? '+' : '';
+          var totalGainClass = totalNet >= 0 ? 'val-gain' : 'val-loss';
+
+          tableFoot.innerHTML = '<tr>' +
+            '<td>Total (' + state.cycles + 'x)</td>' +
+            '<td>' + fmtDec(state.fragments) + '</td>' +
+            '<td>' + fmtInt(sumTrees) + '</td>' +
+            '<td>' + fmtInt(sumBlocksTotal) + '</td>' +
+            '<td class="val-gold">' + fmtInt(sumCoinsTotal) + '</td>' +
+            '<td>' + fmtInt(sumHarvestXpTotal) + '</td>' +
+            '<td>' + fmtInt(sumBreakXpTotal) + '</td>' +
+            '<td>' + fmtInt(sumAllXpTotal) + '</td>' +
+            '<td>' + fmtDec(lastEndFrags) + '</td>' +
+            '<td class="' + totalGainClass + '">' + totalSign + fmtDec(totalNet) + '</td>' +
+          '</tr>';
+        }
+
+        var modalEl = document.getElementById('blockDetailModal');
+        if (modalEl && modalEl.classList.contains('open')) {
+          renderBlockModal(stats);
+        }
+      }
+
+      function renderBlockModal(stats) {
+        var item = stats.item;
+        var activeTab = document.querySelector('.farmable-tab[data-item="' + item.id + '"] .sprite-svg');
+        var spriteContainer = document.getElementById('modalBlockSprite');
+        if (spriteContainer) {
+          spriteContainer.innerHTML = activeTab ? activeTab.outerHTML : '';
+        }
+
+        var titleEl = document.getElementById('modalBlockTitle');
+        if (titleEl) titleEl.textContent = item.name;
+
+        var rarityEl = document.getElementById('modalBlockRarity');
+        if (rarityEl) rarityEl.textContent = 'Rarity: ' + item.rarity;
+
+        var farmableChip = document.getElementById('modalFarmableChip');
+        if (farmableChip) {
+          farmableChip.textContent = item.farmable ? 'This item can be farmed.' : 'This item cannot be farmed.';
+        }
+
+        var craftChip = document.getElementById('modalCraftTimeChip');
+        if (craftChip) {
+          craftChip.textContent = 'This item takes ' + getEffectiveCraftTimeText(item) + ' to craft.';
+        }
+
+        var c1Active = !!state.skills.craft1;
+        var c2Active = !!state.skills.craft2;
+
+        var c1Btn = document.getElementById('craftSkill1Btn');
+        var c1Pill = document.getElementById('craftSkill1Pill');
+        if (c1Btn) {
+          c1Btn.classList.toggle('active', c1Active);
+          c1Btn.setAttribute('aria-pressed', c1Active ? 'true' : 'false');
+        }
+        if (c1Pill) {
+          c1Pill.textContent = c1Active ? 'Selected ✓' : 'Select';
+        }
+
+        var c2Btn = document.getElementById('craftSkill2Btn');
+        var c2Pill = document.getElementById('craftSkill2Pill');
+        if (c2Btn) {
+          c2Btn.classList.toggle('active', c2Active);
+          c2Btn.setAttribute('aria-pressed', c2Active ? 'true' : 'false');
+        }
+        if (c2Pill) {
+          c2Pill.textContent = c2Active ? 'Selected ✓' : 'Select';
+        }
+
+        var coinRangeEl = document.getElementById('modalCoinRange');
+        if (coinRangeEl) {
+          coinRangeEl.textContent = 'This item drops ' + item.coinMin + '–' + item.coinMax + ' coins.';
+        }
+
+        var avgCoinsEl = document.getElementById('modalAvgCoins');
+        if (avgCoinsEl) {
+          avgCoinsEl.textContent = fmtDec(stats.effectiveAvgCoinsPerBlock) + ' coins';
+        }
+
+        var growthEl = document.getElementById('modalGrowthRatio');
+        if (growthEl) {
+          growthEl.textContent = item.fragsPerTree + ' Frags → ' + fmtDec(stats.blocksPerTree) + ' Blocks';
+        }
+
+        var fragChanceEl = document.getElementById('modalFragChance');
+        if (fragChanceEl) {
+          fragChanceEl.textContent = Math.round(item.fragDropRate * 100) + '% per Block';
+        }
+
+        var harvestXpEl = document.getElementById('modalHarvestXp');
+        if (harvestXpEl) {
+          harvestXpEl.textContent = fmtDec(stats.harvestXpPerTree) + ' XP / tree';
+        }
+
+        var breakXpEl = document.getElementById('modalBreakXp');
+        if (breakXpEl) {
+          breakXpEl.textContent = fmtDec(stats.breakXpPerBlock) + ' XP / block';
+        }
+      }
+
+      window.openBlockModal = function () {
+        var modalEl = document.getElementById('blockDetailModal');
+        if (!modalEl) return;
+        modalEl.classList.remove('closing');
+        renderBlockModal(getEffectiveStats());
+        modalEl.classList.add('open');
+
+        var cardEl = modalEl.querySelector('.block-modal-card');
+        if (cardEl) {
+          cardEl.style.animation = 'none';
+          void cardEl.offsetWidth;
+          cardEl.style.animation = '';
+        }
+      };
+
+      var closeModalTimer = null;
+      window.closeBlockModal = function () {
+        var modalEl = document.getElementById('blockDetailModal');
+        if (!modalEl || !modalEl.classList.contains('open') || modalEl.classList.contains('closing')) return;
+        playClickSound();
+        modalEl.classList.add('closing');
+        if (closeModalTimer) clearTimeout(closeModalTimer);
+        closeModalTimer = setTimeout(function () {
+          modalEl.classList.remove('open');
+          modalEl.classList.remove('closing');
+        }, 230);
+      };
+
+      window.handleModalBackdropClick = function (event) {
+        if (event && event.target && event.target.id === 'blockDetailModal') {
+          window.closeBlockModal();
+        }
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var modalEl = document.getElementById('blockDetailModal');
+          if (modalEl && modalEl.classList.contains('open')) {
+            window.closeBlockModal();
+          }
+        }
+      });
+
+      var headerGoldBlockBtn = document.getElementById('headerGoldBlockBtn');
+      if (headerGoldBlockBtn) {
+        headerGoldBlockBtn.addEventListener('click', function () {
+          playGoldBlockClickSound();
+          triggerPop(headerGoldBlockBtn);
+        });
+      }
+
+      window.selectFarmable = function (itemId) {
+        try {
+          if (!Object.prototype.hasOwnProperty.call(FARMABLES, itemId)) return;
+          state.selectedItem = itemId;
+          state.showDetailPrompt = true;
+          playClickSound(620);
+          triggerPop(document.querySelector('.farmable-tab[data-item="' + itemId + '"]'));
+          render();
+        } catch (err) {}
+      };
+
+      window.confirmOpenBlockModal = function () {
+        try {
+          state.showDetailPrompt = false;
+          render();
+          window.openBlockModal();
+        } catch (err) {}
+      };
+
+      window.toggleSkill = function (skillId) {
+        try {
+          if (!Object.prototype.hasOwnProperty.call(state.skills, skillId)) return;
+          var nextState = !state.skills[skillId];
+          state.skills[skillId] = nextState;
+          playClickSound(nextState ? 700 : 450);
+          triggerPop(document.querySelector('.skill-btn[data-skill="' + skillId + '"]'));
+          render();
+        } catch (err) {}
+      };
+
+      window.toggleCraftSkill = function (craftSkillId) {
+        try {
+          if (!Object.prototype.hasOwnProperty.call(state.skills, craftSkillId)) return;
+          var nextState = !state.skills[craftSkillId];
+          state.skills[craftSkillId] = nextState;
+          playClickSound(nextState ? 700 : 450);
+          var btnId = craftSkillId === 'craft1' ? 'craftSkill1Btn' : 'craftSkill2Btn';
+          triggerPop(document.getElementById(btnId));
+          render();
+        } catch (err) {}
+      };
+
+      window.toggleAllSkills = function (enable) {
+        try {
+          var keys = Object.keys(state.skills);
+          for (var i = 0; i < keys.length; i++) {
+            state.skills[keys[i]] = !!enable;
+          }
+          playClickSound(enable ? 740 : 400);
+          render();
+        } catch (err) {}
+      };
+
+      window.handleFragInput = function () {
+        try {
+          var input = document.getElementById('fragInput');
+          if (!input) return;
+          state.fragments = getSanitizedFragments(input.value);
+          render();
+        } catch (err) {}
+      };
+
+      window.setFragments = function (val) {
+        try {
+          var clean = getSanitizedFragments(val);
+          state.fragments = clean;
+          var input = document.getElementById('fragInput');
+          if (input) input.value = clean;
+          playClickSound(560);
+          render();
+        } catch (err) {}
+      };
+
+      window.stepFragments = function (delta) {
+        try {
+          var step = Number(delta);
+          if (!Number.isFinite(step)) return;
+          var next = Math.max(0, Math.min(MAX_FRAGMENTS, state.fragments + Math.trunc(step)));
+          window.setFragments(next);
+        } catch (err) {}
+      };
+
+      window.setCycles = function (count) {
+        try {
+          state.cycles = sanitizeCycleCount(count);
+          playClickSound(600);
+          triggerPop(document.querySelector('.seg-btn[data-cycles="' + state.cycles + '"]'));
+          render();
+        } catch (err) {}
+      };
+
+      window.generatePDF = function () {
+        playClickSound();
+        var btn = document.getElementById('generatePdfBtn');
+
+        try {
+          var stats = getEffectiveStats();
+          var item = stats.item;
+          var c1 = computeCycle(state.fragments, stats);
+
+          var activeSkillLabels = [];
+          var skillMap = {
+            apprentice: 'Apprentice Crafter (+15% XP)',
+            experienced: 'Experienced Crafter (+10% XP)',
+            blooming: 'Blooming Business (+1 Item/Table)',
+            eco1: 'Econ. Sustainable I (+1 Coin R60+)',
+            eco2: 'Econ. Sustainable II (+1 Coin R40+)',
+            punch1: 'Wealthy Puncher I (+2 Coin Chance)',
+            punch2: 'Wealthy Puncher II (+10% Chance)',
+            punch3: 'Wealthy Puncher III (+10% Chance)',
+            riches1: 'Hidden Riches I (+5 Bonus Coins)',
+            riches2: 'Hidden Riches II (+3 Bonus Coins)',
+            riches4: 'Hidden Riches IV (+2 Bonus Coins)'
+          };
+          Object.keys(state.skills).forEach(function (k) {
+            if (state.skills[k] && skillMap[k]) {
+              activeSkillLabels.push(skillMap[k]);
+            }
+          });
+
+          var rows = [];
+          var currFrags = state.fragments;
+          var totTrees = 0;
+          var totBlocks = 0;
+          var totCoins = 0;
+          var totHarvestXp = 0;
+          var totBreakXp = 0;
+          var totAllXp = 0;
+          var lastEndFrags = currFrags;
+
+          for (var c = 1; c <= state.cycles; c++) {
+            var res = computeCycle(currFrags, stats);
+            totTrees += res.trees;
+            totBlocks += res.blocks;
+            totCoins += res.coins;
+            totHarvestXp += res.harvestXp;
+            totBreakXp += res.breakXp;
+            totAllXp += res.totalXp;
+            lastEndFrags = res.endingFrags;
+            var sign = res.netGain >= 0 ? '+' : '';
+            rows.push([
+              'Cycle ' + c,
+              fmtDec(res.startFrags),
+              fmtInt(res.trees),
+              fmtInt(res.blocks),
+              fmtInt(res.coins),
+              fmtInt(res.harvestXp),
+              fmtInt(res.breakXp),
+              fmtInt(res.totalXp),
+              fmtDec(res.endingFrags),
+              sign + fmtDec(res.netGain)
+            ]);
+            currFrags = res.endingFrags;
+          }
+
+          var totalNet = lastEndFrags - state.fragments;
+          var totalSign = totalNet >= 0 ? '+' : '';
+          var totalRow = [
+            'Total (' + state.cycles + 'x)',
+            fmtDec(state.fragments),
+            fmtInt(totTrees),
+            fmtInt(totBlocks),
+            fmtInt(totCoins),
+            fmtInt(totHarvestXp),
+            fmtInt(totBreakXp),
+            fmtInt(totAllXp),
+            fmtDec(lastEndFrags),
+            totalSign + fmtDec(totalNet)
+          ];
+
+          var scale = 2;
+          var pageW = 1214;
+          var headerBlockH = 155;
+          var rowH = 30;
+          var tableTop = headerBlockH;
+          var tableH = (rows.length + 2) * rowH;
+          var footerBlockH = 44;
+          var pageH = tableTop + tableH + footerBlockH;
+
+          var canvas = document.createElement('canvas');
+          canvas.width = pageW * scale;
+          canvas.height = pageH * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = '#f8fbff';
+          ctx.fillRect(0, 0, pageW, pageH);
+
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(24, 18, pageW - 48, 38);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText("VAUN'S FARMING CALCULATOR — SPREADSHEET PROJECTION", 38, 37);
+
+          var metaItems = [
+            ['Block', item.name + ' (R' + item.rarity + ' • ' + item.craftTime + ')'],
+            ['Start Frags', fmtInt(state.fragments) + ' (' + fmtInt(c1.trees) + ' trees)'],
+            ['1-Cycle Coins', fmtInt(c1.coins) + ' (+' + fmtInt(c1.bonusCoins) + ' bonus)'],
+            ['1-Cycle XP', fmtInt(c1.totalXp) + ' (+' + fmtInt(c1.bonusXp) + ' bonus)'],
+            ['End Frags (1C)', fmtDec(c1.endingFrags)],
+            ['Active Skills', activeSkillLabels.length ? activeSkillLabels.join(', ') : 'None']
+          ];
+
+          var metaTop = 66;
+          var metaCellW = (pageW - 48) / 3;
+          var metaRowH = 36;
+          for (var m = 0; m < metaItems.length; m++) {
+            var colIdx = m % 3;
+            var rowIdx = Math.floor(m / 3);
+            var mx = 24 + colIdx * metaCellW;
+            var my = metaTop + rowIdx * metaRowH;
+
+            ctx.fillStyle = '#eff6ff';
+            ctx.fillRect(mx, my, metaCellW, metaRowH);
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(mx, my, metaCellW, metaRowH);
+
+            ctx.fillStyle = '#1d4ed8';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(metaItems[m][0].toUpperCase(), mx + 8, my + 11);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12px monospace';
+            var valStr = String(metaItems[m][1]);
+            if (valStr.length > 52 && colIdx === 2 && rowIdx === 1) {
+              valStr = valStr.slice(0, 50) + '...';
+            }
+            ctx.fillText(valStr, mx + 8, my + 25);
+          }
+
+          var cols = [
+            { label: 'Cycle #', width: 88, align: 'left' },
+            { label: 'Start Frags', width: 116, align: 'right' },
+            { label: 'Trees', width: 88, align: 'right' },
+            { label: 'Blocks', width: 108, align: 'right' },
+            { label: 'Coins', width: 126, align: 'right' },
+            { label: 'Harvest XP', width: 122, align: 'right' },
+            { label: 'Break XP', width: 128, align: 'right' },
+            { label: 'Total XP', width: 134, align: 'right' },
+            { label: 'Ending Frags', width: 126, align: 'right' },
+            { label: 'Net Gain', width: 152, align: 'right' }
+          ];
+
+          var gridLeft = 24;
+          var allGridRows = [cols.map(function (cObj) { return cObj.label; })]
+            .concat(rows)
+            .concat([totalRow]);
+
+          for (var r = 0; r < allGridRows.length; r++) {
+            var ry = tableTop + r * rowH;
+            var isHeader = r === 0;
+            var isTotal = r === allGridRows.length - 1;
+            var isEven = r > 0 && !isTotal && r % 2 === 0;
+
+            var cx = gridLeft;
+            for (var col = 0; col < cols.length; col++) {
+              var cw = cols[col].width;
+              var cellText = String(allGridRows[r][col]);
+
+              if (isHeader) {
+                ctx.fillStyle = '#1d4ed8';
+              } else if (isTotal) {
+                ctx.fillStyle = '#dbeafe';
+              } else if (isEven) {
+                ctx.fillStyle = '#f0f7ff';
+              } else {
+                ctx.fillStyle = '#ffffff';
+              }
+              ctx.fillRect(cx, ry, cw, rowH);
+
+              ctx.strokeStyle = '#93c5fd';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(cx, ry, cw, rowH);
+
+              if (isHeader) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px sans-serif';
+              } else if (isTotal) {
+                ctx.fillStyle = '#1e3a8a';
+                ctx.font = 'bold 12px monospace';
+              } else {
+                ctx.fillStyle = col === 4 ? '#1e40af' : '#0f172a';
+                ctx.font = col === 0 ? 'bold 12px sans-serif' : '12px monospace';
+              }
+
+              var padX = 8;
+              var textY = ry + rowH / 2 + 1;
+              if (cols[col].align === 'right' && !isHeader) {
+                var w = ctx.measureText(cellText).width;
+                ctx.fillText(cellText, cx + cw - padX - w, textY);
+              } else {
+                ctx.fillText(cellText, cx + padX, textY);
+              }
+
+              cx += cw;
+            }
+          }
+
+          ctx.save();
+          ctx.font = '900 96px sans-serif';
+          ctx.fillStyle = 'rgba(29, 78, 216, 0.09)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (var wy = 140; wy < pageH; wy += 240) {
+            for (var wx = 220; wx < pageW; wx += 420) {
+              ctx.save();
+              ctx.translate(wx, wy);
+              ctx.rotate(-0.42);
+              ctx.fillText('VAUN', 0, 0);
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = '11px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText("Generated by Vaun's Farming Calculator • Projected estimates for testing/planning.", 24, pageH - 16);
+
+          var jpgDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          var base64Jpg = jpgDataUrl.split(',')[1];
+          var binaryStr = atob(base64Jpg);
+          var jpgBytes = new Uint8Array(binaryStr.length);
+          for (var b = 0; b < binaryStr.length; b++) {
+            jpgBytes[b] = binaryStr.charCodeAt(b);
+          }
+
+          var pdfPageW = 792;
+          var pdfPageH = 612;
+          var margin = 28;
+          var maxW = pdfPageW - margin * 2;
+          var maxH = pdfPageH - margin * 2;
+          var ratio = Math.min(maxW / pageW, maxH / pageH);
+          var drawW = (pageW * ratio).toFixed(2);
+          var drawH = (pageH * ratio).toFixed(2);
+          var drawX = ((pdfPageW - Number(drawW)) / 2).toFixed(2);
+          var drawY = (pdfPageH - margin - Number(drawH)).toFixed(2);
+
+          var contentStream = 'q ' + drawW + ' 0 0 ' + drawH + ' ' + drawX + ' ' + drawY + ' cm /Im1 Do Q\n';
+
+          var encoder = new TextEncoder();
+          var chunks = [];
+          var offsets = [0];
+          var totalLen = 0;
+
+          function pushString(str) {
+            var arr = encoder.encode(str);
+            chunks.push(arr);
+            totalLen += arr.length;
+          }
+
+          function pushBytes(arr) {
+            chunks.push(arr);
+            totalLen += arr.length;
+          }
+
+          function startObj(id) {
+            offsets.push(totalLen);
+            pushString(id + ' 0 obj\n');
+          }
+
+          function endObj() {
+            pushString('endobj\n');
+          }
+
+          pushString('%PDF-1.4\n');
+
+          startObj(1);
+          pushString('<< /Type /Catalog /Pages 2 0 R >>\n');
+          endObj();
+
+          startObj(2);
+          pushString('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n');
+          endObj();
+
+          startObj(3);
+          pushString('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfPageW + ' ' + pdfPageH + '] /Contents 4 0 R /Resources << /XObject << /Im1 5 0 R >> >> >>\n');
+          endObj();
+
+          startObj(4);
+          pushString('<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + 'endstream\n');
+          endObj();
+
+          startObj(5);
+          pushString('<< /Type /XObject /Subtype /Image /Width ' + (pageW * scale) + ' /Height ' + (pageH * scale) + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpgBytes.length + ' >>\nstream\n');
+          pushBytes(jpgBytes);
+          pushString('\nendstream\n');
+          endObj();
+
+          var xrefStart = totalLen;
+          pushString('xref\n0 ' + offsets.length + '\n');
+          pushString('0000000000 65535 f \n');
+          for (var o = 1; o < offsets.length; o++) {
+            var offPad = ('0000000000' + offsets[o]).slice(-10);
+            pushString(offPad + ' 00000 n \n');
+          }
+          pushString('trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF');
+
+          var blob = new Blob(chunks, { type: 'application/pdf' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          var safeItemId = String(item.id || 'item').replace(/[^a-z0-9_-]/gi, '');
+          var safeCycles = sanitizeCycleCount(state.cycles);
+          link.download = 'Vauns-Farming-Sheet-' + escapeHtml(safeItemId) + '-' + safeCycles + 'cycles.pdf';
+          link.rel = 'noopener noreferrer';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 2000);
+
+          if (btn) {
+            btn.classList.add('copied');
+            btn.textContent = 'PDF Downloaded!';
+            setTimeout(function () {
+              btn.classList.remove('copied');
+              btn.textContent = 'Generate PDF';
+            }, 1800);
+          }
+        } catch (e) {
+          try {
+            window.print();
+          } catch (printErr) {
+            if (btn) btn.textContent = 'PDF Blocked';
+          }
+        }
+      };
+
+      document.addEventListener('pointerdown', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (!btn) return;
+        var existingRipples = btn.querySelectorAll('.btn-ripple');
+        if (existingRipples.length >= 4) {
+          btn.removeChild(existingRipples[0]);
+        }
+        btn.classList.remove('btn-pressed');
+        void btn.offsetWidth;
+        btn.classList.add('btn-pressed');
+        setTimeout(function () {
+          btn.classList.remove('btn-pressed');
+        }, 160);
+
+        var rect = btn.getBoundingClientRect();
+        var size = Math.max(rect.width, rect.height);
+        var ripple = document.createElement('span');
+        ripple.className = 'btn-ripple';
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        btn.appendChild(ripple);
+        setTimeout(function () {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+        }, 550);
+      });
+
+      var loaderStartTime = Date.now();
+      var MIN_LOADER_MS = 3000;
+      var loaderProgressTimer = null;
+
+      function dismissVaunLoader() {
+        var loader = document.getElementById('vaunLoader');
+        var fill = document.getElementById('vaunProgressFill');
+        if (!loader || loader.classList.contains('loaded') || loader.dataset.finishing === '1') return;
+
+        var elapsed = Date.now() - loaderStartTime;
+        var remaining = Math.max(0, MIN_LOADER_MS - elapsed);
+
+        setTimeout(function () {
+          if (!loader || loader.classList.contains('loaded') || loader.dataset.finishing === '1') return;
+          loader.dataset.finishing = '1';
+          if (loaderProgressTimer) {
+            clearInterval(loaderProgressTimer);
+            loaderProgressTimer = null;
+          }
+          if (fill) {
+            fill.style.transition = 'width 0.35s ease-out';
+            fill.style.width = '100%';
+          }
+          setTimeout(function () {
+            loader.classList.add('loaded');
+            setTimeout(function () {
+              if (loader && loader.parentNode) {
+                loader.parentNode.removeChild(loader);
+              }
+            }, 550);
+          }, 420);
+        }, remaining);
+      }
+
+      (function animateLoaderProgress() {
+        var fill = document.getElementById('vaunProgressFill');
+        if (!fill) return;
+        var pct = 4;
+        fill.style.width = pct + '%';
+        loaderProgressTimer = setInterval(function () {
+          var loader = document.getElementById('vaunLoader');
+          if (!loader || loader.classList.contains('loaded') || loader.dataset.finishing === '1') {
+            clearInterval(loaderProgressTimer);
+            loaderProgressTimer = null;
+            return;
+          }
+          var elapsed = Date.now() - loaderStartTime;
+          var targetPct = Math.min(98, (elapsed / MIN_LOADER_MS) * 98);
+          pct = Math.max(pct, targetPct);
+          fill.style.width = pct.toFixed(1) + '%';
+        }, 80);
+      })();
+
+      if (document.readyState === 'complete') {
+        dismissVaunLoader();
+      } else {
+        window.addEventListener('load', dismissVaunLoader);
+        setTimeout(dismissVaunLoader, MIN_LOADER_MS + 400);
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
