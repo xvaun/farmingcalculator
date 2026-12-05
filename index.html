@@ -268,13 +268,13 @@
     }
 
     @keyframes activePulseGlow {
-      0%, 100% { box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.35), 0 4px 12px rgba(255, 212, 59, 0.14); }
-      50% { box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.65), 0 6px 18px rgba(255, 212, 59, 0.28); }
+      0%, 100% { box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
+      50% { box-shadow: 0 6px 18px rgba(22, 163, 74, 0.42); }
     }
 
     @keyframes skillActivePulse {
-      0%, 100% { box-shadow: 0 0 0 1px rgba(105, 219, 124, 0.3), 0 4px 12px rgba(105, 219, 124, 0.14); }
-      50% { box-shadow: 0 0 0 2px rgba(105, 219, 124, 0.6), 0 6px 16px rgba(105, 219, 124, 0.26); }
+      0%, 100% { box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25); }
+      50% { box-shadow: 0 6px 18px rgba(22, 163, 74, 0.42); }
     }
 
     @keyframes buttonEnter {
@@ -589,10 +589,10 @@
     }
 
     .farmable-tab.active {
-      background: #1a3b82;
-      border-color: var(--gold);
-      color: var(--text-white);
-      box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.35);
+      background: #16a34a;
+      border-color: #000000;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     }
 
     .sprite-box {
@@ -609,8 +609,8 @@
     }
 
     .farmable-tab.active .sprite-box {
-      border-color: var(--gold-border);
-      background: #0a1533;
+      border-color: #000000;
+      background: #15803d;
     }
 
     .sprite-svg {
@@ -764,10 +764,10 @@
     }
 
     .skill-btn.active {
-      background: #113a2e;
-      border-color: var(--green);
-      color: var(--text-white);
-      box-shadow: 0 0 0 1px rgba(105, 219, 124, 0.3);
+      background: #16a34a;
+      border-color: #000000;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     }
 
     .skill-icon-box {
@@ -783,8 +783,8 @@
     }
 
     .skill-btn.active .skill-icon-box {
-      border-color: var(--green-border);
-      background: var(--green-dark);
+      border-color: #000000;
+      background: #15803d;
     }
 
     .skill-svg {
@@ -813,7 +813,7 @@
     }
 
     .skill-btn.active .skill-name {
-      color: var(--green);
+      color: #ffffff;
     }
 
     .skill-effect {
@@ -825,7 +825,7 @@
     }
 
     .skill-btn.active .skill-effect {
-      color: #dcfce7;
+      color: #ffffff;
     }
 
     @media (max-width: 400px) {
@@ -888,30 +888,60 @@
     }
 
     .gold-input-box {
+      position: relative;
       display: flex;
       align-items: center;
-      background: var(--card-deep);
-      border: 2px solid var(--gold);
-      border-radius: 8px;
-      padding: 6px 10px;
+      background: #dc2626;
+      border: 2px solid #000000;
+      outline: none;
+      border-radius: 10px;
+      padding: 8px 8px 8px 10px;
       gap: 6px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+      box-shadow: none;
+      transition:
+        background-color 0.2s ease,
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .gold-input-box:focus-within {
-      box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.28), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    .gold-input-box.has-value {
+      background: #16a34a;
+    }
+
+    .gold-input-box.has-value:focus-within {
+      background: #15803d;
     }
 
     .gold-input-box input {
+      flex: 1 1 auto;
       width: 100%;
       border: none;
+      outline: none;
       background: transparent;
       font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--gold);
-      outline: none;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      color: #ffffff;
       min-width: 0;
+    }
+
+    .gold-input-box input::placeholder {
+      font-family: var(--font-sans);
+      font-size: clamp(10.5px, 3vw, 13px);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: #ffffff;
+      opacity: 1;
+    }
+
+    .gold-input-box input:focus::placeholder {
+      color: transparent;
     }
 
     .step-controls {
@@ -948,8 +978,8 @@
 
     .btn-game.active {
       background: var(--btn-active);
-      border-color: var(--btn-active-border);
-      box-shadow: 0 0 0 1px rgba(158, 192, 255, 0.45);
+      border-color: #000000;
+      box-shadow: 0 0 0 1px #000000;
     }
 
     .btn-step {
@@ -1263,13 +1293,13 @@
     }
 
     .disclaimer-tag {
-      background: var(--gold-dark);
-      border: 1px solid var(--gold-border);
-      color: var(--gold);
+      background: #dc2626;
+      border: 1px solid #991b1b;
+      color: #ffffff;
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 5px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -1444,9 +1474,9 @@
     }
 
     .block-info-chip.gold {
-      background: var(--gold-dark);
-      border-color: var(--gold-border);
-      color: var(--gold);
+      background: #eab308;
+      border-color: #ca8a04;
+      color: #07193d;
     }
 
     /* Selectable Craftsmanship Section Inside Block Pop-Up */
@@ -1477,8 +1507,8 @@
     }
 
     @keyframes craftSelectablePulse {
-      0%, 100% { box-shadow: 0 0 0 1px rgba(255, 212, 59, 0.3), 0 3px 10px rgba(4, 12, 32, 0.4); }
-      50% { box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.55), 0 5px 14px rgba(255, 212, 59, 0.18); }
+      0%, 100% { box-shadow: 0 3px 10px rgba(4, 12, 32, 0.4); }
+      50% { box-shadow: 0 5px 14px rgba(4, 12, 32, 0.55); }
     }
 
     .craft-skill-list {
@@ -1497,7 +1527,7 @@
       position: relative;
       width: 100%;
       background: var(--card-deep);
-      border: 2px solid var(--gold-border);
+      border: 2px solid var(--border-subtle);
       border-radius: 8px;
       padding: 6px 8px;
       display: flex;
@@ -1516,7 +1546,7 @@
       left: -120%;
       width: 60%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 212, 59, 0.18), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
       transform: skewX(-20deg);
       transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none !important;
@@ -1529,14 +1559,14 @@
 
     .craft-skill-btn:hover {
       background: #142a5e;
-      border-color: var(--gold);
+      border-color: var(--btn-border);
     }
 
     .craft-skill-btn.active {
       background: #113a2e;
-      border-color: var(--green);
+      border-color: #000000;
       animation: none;
-      box-shadow: 0 0 0 1px rgba(105, 219, 124, 0.35);
+      box-shadow: none;
     }
 
     .craft-skill-left {
@@ -1551,7 +1581,7 @@
       height: 34px;
       border-radius: 7px;
       background: #0d2b22;
-      border: 2px solid #22c55e;
+      border: 1.5px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1609,16 +1639,16 @@
       text-transform: uppercase;
       padding: 2px 7px;
       border-radius: 999px;
-      background: var(--gold-dark);
-      border: 1px solid var(--gold-border);
-      color: var(--gold);
+      background: #dc2626;
+      border: 1px solid #991b1b;
+      color: #ffffff;
       flex-shrink: 0;
     }
 
     .craft-skill-btn.active .craft-select-pill {
-      background: var(--green-dark);
-      border-color: var(--green-border);
-      color: var(--green);
+      background: #16a34a;
+      border-color: #000000;
+      color: #ffffff;
     }
 
     .block-modal-grid {
@@ -1676,7 +1706,7 @@
       flex-wrap: wrap;
       gap: 10px;
       background: var(--card-deep);
-      border: 2px solid var(--gold-border);
+      border: 1.5px solid var(--border-subtle);
       border-radius: 10px;
       padding: 9px 12px;
       box-shadow: 0 6px 18px rgba(3, 10, 26, 0.45);
@@ -2730,7 +2760,7 @@
             <label for="fragInput">Total Fragments</label>
           </div>
 
-          <div class="gold-input-box">
+          <div id="fragInputBox" class="gold-input-box">
             <input
               id="fragInput"
               type="number"
@@ -2738,7 +2768,8 @@
               min="0"
               max="1000000000"
               step="1"
-              value="10738"
+              value=""
+              placeholder="INPUT YOUR FRAGMENTS HERE"
               oninput="window.handleFragInput()"
               onchange="window.setFragments(this.value)"
               aria-label="Total Fragments"
@@ -2924,7 +2955,6 @@
       </div>
 
       <div class="block-modal-badges">
-        <span id="modalFarmableChip" class="block-info-chip">This item can be farmed.</span>
         <span id="modalCraftTimeChip" class="block-info-chip gold">Takes 9d 15h to craft.</span>
       </div>
 
@@ -3111,7 +3141,8 @@
 
     var state = {
       selectedItem: 'cyber_chair',
-      fragments: 10738,
+      fragments: 0,
+      hasInputValue: false,
       cycles: 10,
       showDetailPrompt: false,
       skills: {
@@ -3373,8 +3404,16 @@
         var c1 = computeCycle(state.fragments, stats);
 
         var fragInput = document.getElementById('fragInput');
-        if (fragInput && Number(fragInput.value) !== state.fragments) {
-          fragInput.value = state.fragments;
+        var fragInputBox = document.getElementById('fragInputBox');
+        if (fragInput) {
+          if (!state.hasInputValue) {
+            if (fragInput.value !== '') fragInput.value = '';
+          } else if (Number(fragInput.value) !== state.fragments) {
+            fragInput.value = state.fragments;
+          }
+        }
+        if (fragInputBox) {
+          fragInputBox.classList.toggle('has-value', !!state.hasInputValue);
         }
 
         var tabs = document.querySelectorAll('.farmable-tab');
@@ -3411,7 +3450,7 @@
         var presetBtns = document.querySelectorAll('.preset-btn');
         for (var p = 0; p < presetBtns.length; p++) {
           var pVal = Number(presetBtns[p].getAttribute('data-val'));
-          presetBtns[p].classList.toggle('active', pVal === state.fragments);
+          presetBtns[p].classList.toggle('active', state.hasInputValue && pVal === state.fragments);
         }
 
         var cycleBtns = document.querySelectorAll('.seg-btn');
@@ -3590,11 +3629,6 @@
         var rarityEl = document.getElementById('modalBlockRarity');
         if (rarityEl) rarityEl.textContent = 'Rarity: ' + item.rarity;
 
-        var farmableChip = document.getElementById('modalFarmableChip');
-        if (farmableChip) {
-          farmableChip.textContent = item.farmable ? 'This item can be farmed.' : 'This item cannot be farmed.';
-        }
-
         var craftChip = document.getElementById('modalCraftTimeChip');
         if (craftChip) {
           craftChip.textContent = 'This item takes ' + getEffectiveCraftTimeText(item) + ' to craft.';
@@ -3762,16 +3796,32 @@
         try {
           var input = document.getElementById('fragInput');
           if (!input) return;
-          state.fragments = getSanitizedFragments(input.value);
+          var rawStr = String(input.value || '').trim();
+          if (rawStr === '') {
+            state.hasInputValue = false;
+            state.fragments = 0;
+          } else {
+            state.hasInputValue = true;
+            state.fragments = getSanitizedFragments(rawStr);
+          }
           render();
         } catch (err) {}
       };
 
       window.setFragments = function (val) {
         try {
-          var clean = getSanitizedFragments(val);
-          state.fragments = clean;
+          var rawStr = String(val == null ? '' : val).trim();
           var input = document.getElementById('fragInput');
+          if (rawStr === '') {
+            state.hasInputValue = false;
+            state.fragments = 0;
+            if (input) input.value = '';
+            render();
+            return;
+          }
+          var clean = getSanitizedFragments(rawStr);
+          state.hasInputValue = true;
+          state.fragments = clean;
           if (input) input.value = clean;
           playClickSound(560);
           render();
