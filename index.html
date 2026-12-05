@@ -79,9 +79,9 @@
       --card-inset: #11305e;
       --card-deep: #0c2345;
       --topbar-bg: #0b2040;
-      --border-outer: #2d62ad;
-      --border-inset: #224d8c;
-      --border-subtle: #1b3f75;
+      --border-outer: #000000;
+      --border-inset: #000000;
+      --border-subtle: #000000;
       --text-white: #ffffff;
       --text-ice: #dce8ff;
       --text-muted: #9eb4e0;
@@ -241,26 +241,6 @@
       100% { transform: scale(2.6); opacity: 0; }
     }
 
-    @keyframes btnShineSweep {
-      0% { transform: translateX(-140%) skewX(-22deg); }
-      45%, 100% { transform: translateX(260%) skewX(-22deg); }
-    }
-
-    .farmable-tab.active::after,
-    .skill-btn.active::after,
-    .copy-btn::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 45%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-      transform: translateX(-140%) skewX(-22deg);
-      animation: btnShineSweep 3.8s ease-in-out infinite;
-      pointer-events: none !important;
-    }
-
     @keyframes popBounce {
       0% { transform: scale(0.975); }
       60% { transform: scale(1.015); }
@@ -349,10 +329,7 @@
       .farmable-tab::before,
       .skill-btn::before,
       .btn-game::before,
-      .btn-mini::before,
-      .farmable-tab.active::after,
-      .skill-btn.active::after,
-      .copy-btn::after {
+      .btn-mini::before {
         animation: none !important;
         transition: none !important;
       }
@@ -374,12 +351,12 @@
       max-width: 540px;
       margin: 0 auto;
       background: linear-gradient(180deg, rgba(22, 60, 115, 0.96) 0%, rgba(16, 46, 92, 0.98) 100%);
-      border: 2px solid #356fc2;
+      border: 2px solid #000000;
       border-radius: 14px;
       padding: 12px;
       box-shadow:
         0 18px 44px rgba(2, 7, 20, 0.85),
-        0 0 0 1px rgba(125, 211, 252, 0.14),
+        0 0 0 1px #000000,
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
       display: flex;
       flex-direction: column;
@@ -635,6 +612,59 @@
       white-space: nowrap;
     }
 
+    /* Block Details Prompt Banner */
+    .detail-prompt-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-outer);
+      border-radius: 9px;
+      padding: 8px 12px;
+      margin-top: 2px;
+      animation: buttonEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .detail-prompt-banner.visible {
+      display: flex;
+    }
+
+    .detail-prompt-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-ice);
+    }
+
+    .detail-prompt-name {
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .detail-prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-prompt-yes {
+      background: #16a34a;
+      border: 1.5px solid #000000;
+      border-radius: 7px;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-prompt-yes:hover {
+      background: #15803d;
+      color: #ffffff;
+    }
+
     /* Skill Upgrades Section */
     .skills-header {
       display: flex;
@@ -806,7 +836,7 @@
       font-size: 11px;
       font-weight: 800;
       line-height: 1.15;
-      color: var(--text-ice);
+      color: #4ade80;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -885,6 +915,46 @@
       letter-spacing: 0.05em;
       color: #ffd43b;
       text-shadow: 0 0 12px rgba(255, 212, 59, 0.45);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 3px;
+    }
+
+    .mode-switch-btn {
+      background: #dc2626;
+      border: 1.5px solid #991b1b;
+      border-radius: 6px;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      transition:
+        background-color 0.18s ease,
+        color 0.18s ease,
+        border-color 0.18s ease;
+    }
+
+    .mode-switch-btn:hover {
+      background: #b91c1c;
+      border-color: #7f1d1d;
+      color: #ffffff;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .mode-switch-btn.active {
+      background: #16a34a;
+      border-color: #000000;
+      color: #ffffff;
     }
 
     .gold-input-box {
@@ -980,6 +1050,19 @@
       background: var(--btn-active);
       border-color: #000000;
       box-shadow: 0 0 0 1px #000000;
+    }
+
+    .seg-btn.active {
+      background: #16a34a;
+      border-color: #000000;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+
+    .seg-btn.active:hover {
+      background: #15803d;
+      border-color: #000000;
+      color: #ffffff;
     }
 
     .btn-step {
@@ -1237,7 +1320,7 @@
     .proj-table td {
       padding: 8px 10px;
       text-align: right;
-      border-bottom: 1px solid #132552;
+      border-bottom: 1px solid #000000;
       color: var(--text-white);
     }
 
@@ -1563,10 +1646,21 @@
     }
 
     .craft-skill-btn.active {
-      background: #113a2e;
+      background: #16a34a;
       border-color: #000000;
+      color: #ffffff;
       animation: none;
       box-shadow: none;
+    }
+
+    .craft-skill-btn.active .craft-clock-badge {
+      background: #15803d;
+      border-color: #000000;
+    }
+
+    .craft-skill-btn.active .craft-skill-name,
+    .craft-skill-btn.active .craft-skill-desc {
+      color: #ffffff;
     }
 
     .craft-skill-left {
@@ -1698,59 +1792,734 @@
     .block-modal-val.gold { color: var(--gold); }
     .block-modal-val.green { color: var(--green); }
 
-    /* Quick Prompt Bar After Selecting a Block */
-    .detail-prompt-banner {
-      display: none;
+    /* Disclaimer Pop-Up Modal */
+    .disclaimer-modal-card {
+      max-width: 440px;
+      text-align: center;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 14px;
+    }
+
+    .disclaimer-modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dc2626;
+      border: 1.5px solid #991b1b;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .disclaimer-modal-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-white);
+      letter-spacing: 0.01em;
+    }
+
+    .disclaimer-modal-body {
       background: var(--card-deep);
       border: 1.5px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ice);
+      line-height: 1.55;
+    }
+
+    .disclaimer-modal-highlight {
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .disclaimer-modal-btn {
+      width: 100%;
+      background: #16a34a;
+      border: 2px solid #000000;
+      color: #ffffff;
       border-radius: 10px;
-      padding: 9px 12px;
-      box-shadow: 0 6px 18px rgba(3, 10, 26, 0.45);
-      animation: modalItemStagger 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .detail-prompt-banner.visible {
+    .disclaimer-modal-btn:hover {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    /* Small AI Chat Button & Drawer */
+    .ai-chat-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      z-index: 990;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(135deg, #2564de 0%, #163c73 55%, #0f2952 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: 999px;
+      color: var(--text-white);
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 12px 18px;
+      overflow: visible;
+      box-shadow:
+        0 10px 26px rgba(2, 8, 22, 0.82),
+        0 0 18px rgba(56, 189, 248, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      animation: chatBubbleFloat 3s ease-in-out infinite;
+    }
+
+    .ai-chat-btn::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 2px solid rgba(125, 211, 252, 0.45);
+      pointer-events: none !important;
+      z-index: 0;
+      animation: chatRingPulse 2.4s ease-out infinite;
+    }
+
+    @keyframes chatBubbleFloat {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-4px) scale(1.02);
+      }
+    }
+
+    @keyframes chatRingPulse {
+      0% {
+        transform: scale(0.98);
+        opacity: 0.7;
+      }
+      100% {
+        transform: scale(1.16);
+        opacity: 0;
+      }
+    }
+
+    .ai-chat-btn:hover {
+      background: linear-gradient(135deg, #38bdf8 0%, #2564de 55%, #163c73 100%);
+      border-color: var(--gold);
+      color: #ffffff;
+      transform: translateY(-3px) scale(1.05);
+      box-shadow:
+        0 14px 30px rgba(2, 8, 22, 0.88),
+        0 0 24px rgba(56, 189, 248, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .ai-chat-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      display: block;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ai-chat-btn:hover .ai-chat-icon {
+      transform: rotate(-10deg) scale(1.12);
+    }
+
+    .ai-chat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.9);
+      flex-shrink: 0;
+      animation: chatDotBlink 1.8s ease-in-out infinite;
+    }
+
+    @keyframes chatDotBlink {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.8;
+      }
+      50% {
+        transform: scale(1.22);
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ai-chat-btn,
+      .ai-chat-btn::before,
+      .ai-chat-dot {
+        animation: none !important;
+      }
+    }
+
+    .ai-chat-drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      z-index: 995;
+      width: min(390px, calc(100vw - 28px));
+      height: min(500px, calc(100vh - 115px));
+      background: linear-gradient(180deg, rgba(22, 60, 115, 0.98) 0%, rgba(14, 41, 84, 0.99) 100%);
+      border: 2px solid #000000;
+      border-radius: 14px;
+      box-shadow:
+        0 18px 42px rgba(2, 8, 22, 0.9),
+        0 0 0 1px rgba(125, 211, 252, 0.16);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ai-chat-drawer.open {
       display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
-    .detail-prompt-text {
+    .ai-chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--topbar-bg);
+      border-bottom: 2px solid var(--border-inset);
+    }
+
+    .ai-chat-title-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text-white);
+      letter-spacing: 0.02em;
+    }
+
+    .ai-chat-close {
+      background: #dc2626;
+      border: 1.5px solid #991b1b;
+      border-radius: 7px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+    }
+
+    .ai-chat-close:hover {
+      background: #b91c1c;
+      border-color: #7f1d1d;
+      color: #ffffff;
+    }
+
+    .ai-chat-messages {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card-deep);
+    }
+
+    .ai-msg {
+      max-width: 88%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 700;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex-shrink: 0;
+    }
+
+    .ai-msg.assistant {
+      align-self: flex-start;
+      background: var(--card-inset);
+      border: 1.5px solid #000000;
       color: var(--text-ice);
     }
 
-    .detail-prompt-name {
-      color: var(--gold);
-      font-weight: 800;
+    .ai-msg.user {
+      align-self: flex-end;
+      background: #16a34a;
+      border: 1.5px solid #000000;
+      color: #ffffff;
     }
 
-    .detail-prompt-actions {
+    .ai-msg.typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 14px;
+    }
+
+    .ai-typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-ice);
+      animation: aiTypingBounce 1.1s infinite ease-in-out;
+    }
+
+    .ai-typing-dot:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .ai-typing-dot:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+
+    @keyframes aiTypingBounce {
+      0%, 80%, 100% {
+        transform: translateY(0);
+        opacity: 0.45;
+      }
+      40% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+    }
+
+    .ai-chat-form {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      padding: 9px 10px;
+      background: var(--card-inset);
+      border-top: 1.5px solid var(--border-inset);
     }
 
-    .btn-prompt-yes {
-      background: #16a34a;
-      border: 2px solid #15803d;
+    .ai-chat-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 10px;
       color: #ffffff;
-      border-radius: 7px;
-      padding: 5px 12px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 600;
+      outline: none;
     }
 
-    .btn-prompt-yes:hover {
-      background: #15803d;
-      border-color: #166534;
+    .ai-chat-quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 7px 10px 0;
+      background: var(--card-inset);
+    }
+
+    .ai-chat-disclaimer {
+      padding: 6px 10px;
+      background: var(--card-inset);
+      border-top: 1px solid rgba(158, 180, 224, 0.18);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .ai-quick-btn {
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 999px;
+      color: var(--text-ice);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+    }
+
+    .ai-quick-btn:hover {
+      background: var(--btn-bg);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .ai-fallback-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      flex: 0 0 auto;
+      min-height: 34px;
+      height: auto;
+      background: #16a34a;
+      border: 1.5px solid #000000;
+      border-radius: 8px;
       color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      padding: 8px 12px;
+      margin-top: 4px;
+      margin-bottom: 4px;
+      white-space: normal;
+      text-align: left;
+      animation: fallbackHelpPulse 1.8s ease-in-out infinite;
+    }
+
+    .ai-fallback-btn:hover {
+      background: #15803d;
+      border-color: #000000;
+      color: #ffffff;
+      animation: none;
+    }
+
+    @keyframes fallbackHelpPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ai-fallback-btn {
+        animation: none !important;
+      }
+    }
+
+    .ai-chat-input:focus {
+      border-color: var(--gold-border);
+    }
+
+    .ai-chat-send {
+      background: #16a34a;
+      border: 1.5px solid #000000;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 7px 12px;
+      flex-shrink: 0;
+    }
+
+    /* Fake Crash Overlay */
+    .fake-crash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background-color: #071329;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 84% 18%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(250, 204, 21, 0.09) 0%, transparent 48%),
+        linear-gradient(180deg, #061024 0%, #0b1f42 52%, #07142c 100%);
+      color: var(--text-white);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .fake-crash-overlay.active {
+      display: flex;
+      animation: crashGlitchIn 0.28s steps(3, end);
+    }
+
+    @keyframes crashGlitchIn {
+      0% { transform: translate(-6px, 4px) skewX(6deg); filter: hue-rotate(90deg) invert(0.8); }
+      33% { transform: translate(6px, -4px) skewX(-6deg); filter: hue-rotate(180deg); }
+      66% { transform: translate(-3px, 2px); filter: invert(0.2); }
+      100% { transform: translate(0, 0); filter: none; }
+    }
+
+    .fake-crash-box {
+      max-width: 480px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 60, 115, 0.96) 0%, rgba(16, 46, 92, 0.98) 100%);
+      border: 2px solid var(--border-outer);
+      border-radius: 16px;
+      padding: 24px 22px;
+      box-shadow:
+        0 20px 48px rgba(2, 8, 22, 0.9),
+        0 0 0 1px rgba(125, 211, 252, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .fake-crash-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dc2626;
+      border: 1.5px solid #991b1b;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .fake-crash-face {
+      font-size: 46px;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 3px 0 #07193d;
+      line-height: 1;
+    }
+
+    .fake-crash-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--text-white);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .fake-crash-code {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-ice);
+      background: var(--card-deep);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 13px 15px;
+      width: 100%;
+      text-align: left;
+      line-height: 1.55;
+    }
+
+    .fake-crash-reboot {
+      width: 100%;
+      margin-top: 2px;
+      background: #16a34a;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 11px 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .fake-crash-reboot:hover {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    /* Creepy "SELL ME YOUR SOUL" Easter Egg Overlay */
+    .creepy-soul-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99998;
+      background: #991b1b;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .creepy-soul-overlay.active {
+      display: flex;
+      animation: soulOverlayFadeIn 0.25s steps(2, end) forwards, soulExtremeShake 0.16s infinite;
+    }
+
+    .creepy-soul-overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 6% 0%, #450a0a 10px, transparent 11px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%),
+        radial-gradient(circle at 17% 0%, #450a0a 14px, transparent 15px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%),
+        radial-gradient(circle at 29% 0%, #450a0a 9px, transparent 10px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%),
+        radial-gradient(circle at 42% 0%, #450a0a 15px, transparent 16px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%),
+        radial-gradient(circle at 56% 0%, #450a0a 11px, transparent 12px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%),
+        radial-gradient(circle at 69% 0%, #450a0a 14px, transparent 15px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%),
+        radial-gradient(circle at 82% 0%, #450a0a 10px, transparent 11px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%),
+        radial-gradient(circle at 93% 0%, #450a0a 13px, transparent 14px),
+        linear-gradient(to bottom, #450a0a 0%, #450a0a 100%);
+      background-size:
+        22px 26px, 12px 34vh,
+        30px 30px, 16px 52vh,
+        20px 24px, 10px 28vh,
+        32px 32px, 18px 64vh,
+        24px 26px, 12px 42vh,
+        30px 30px, 16px 58vh,
+        22px 24px, 11px 36vh,
+        28px 28px, 15px 48vh;
+      background-position:
+        6% 0%, 6% 0%,
+        17% 0%, 17% 0%,
+        29% 0%, 29% 0%,
+        42% 0%, 42% 0%,
+        56% 0%, 56% 0%,
+        69% 0%, 69% 0%,
+        82% 0%, 82% 0%,
+        93% 0%, 93% 0%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 1;
+      animation: bloodDripFlow 2.6s ease-in-out infinite;
+    }
+
+    .creepy-soul-overlay::after {
+      content: none;
+    }
+
+    @keyframes bloodDripFlow {
+      0%, 100% {
+        transform: translateY(-28px) scaleY(0.82);
+      }
+      50% {
+        transform: translateY(18px) scaleY(1.18);
+      }
+    }
+
+    @keyframes soulOverlayFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes soulExtremeShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 5px) rotate(-1.2deg); }
+      40% { transform: translate(8px, -6px) rotate(1.2deg); }
+      60% { transform: translate(-7px, -4px) rotate(-0.8deg); }
+      80% { transform: translate(7px, 5px) rotate(0.9deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes soulTextJitter {
+      0% { transform: translate(0, 0) scale(1); }
+      20% { transform: translate(-6px, 4px) scale(1.06); }
+      40% { transform: translate(6px, -4px) scale(0.95); }
+      60% { transform: translate(-5px, -3px) scale(1.05); }
+      80% { transform: translate(5px, 4px) scale(0.97); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    .creepy-soul-content {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .creepy-soul-title {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(44px, 10.5vw, 98px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.02;
+      color: #000000;
+      text-transform: uppercase;
+      animation: soulTextJitter 0.14s infinite;
+    }
+
+    .creepy-soul-sub {
+      font-size: clamp(13px, 2.6vw, 17px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      background: #450a0a;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      padding: 10px 16px;
+      max-width: 480px;
+    }
+
+    .creepy-soul-dismiss {
+      background: #000000;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      color: #dc2626;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+    }
+
+    .creepy-soul-dismiss:hover {
+      background: #450a0a;
+      border-color: #000000;
+      color: #ffffff;
+    }
+
+    body.creepy-site-mode {
+      filter: none;
+      animation: soulExtremeShake 0.18s infinite;
+    }
+
+    body.creepy-site-mode .app-frame {
+      background: #7f1d1d !important;
+      border-color: #000000 !important;
+      box-shadow: none !important;
+    }
+
+    body.creepy-site-mode .inset-panel,
+    body.creepy-site-mode .selector-strip,
+    body.creepy-site-mode .stat-box,
+    body.creepy-site-mode .ai-chat-drawer,
+    body.creepy-site-mode .ai-chat-messages {
+      background: #450a0a !important;
+      border-color: #000000 !important;
+    }
+
+    body.creepy-site-mode .app-title,
+    body.creepy-site-mode .section-heading,
+    body.creepy-site-mode .stat-value {
+      color: #ffffff !important;
+      text-shadow: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .creepy-soul-overlay,
+      .creepy-soul-overlay::before,
+      .creepy-soul-title,
+      body.creepy-site-mode {
+        animation: none !important;
+      }
     }
 
     /* Full-Screen VAUN Loading Splash */
@@ -2749,15 +3518,31 @@
     <!-- Main Split: Input & Constants | 1-Cycle Harvest & Break Summary -->
     <div class="workspace-grid">
       <!-- Left Panel: Total Fragments Input & Item Stats -->
-      <section class="inset-panel" aria-label="Fragment Input and Constants">
+      <section class="inset-panel" aria-label="Fragment or Block Input and Constants">
         <div class="section-heading">
-          <span>Starting Fragments</span>
-          <span class="cell-badge">INPUT</span>
+          <span id="inputPanelTitle">Starting Fragments</span>
+          <div class="mode-switch" role="group" aria-label="Input Unit Toggle">
+            <button
+              type="button"
+              id="modeFragsBtn"
+              class="mode-switch-btn active"
+              aria-pressed="true"
+              onclick="window.setInputMode('fragments')"
+            >Fragments</button>
+            <button
+              type="button"
+              id="modeBlocksBtn"
+              class="mode-switch-btn"
+              aria-pressed="false"
+              onclick="window.setInputMode('blocks')"
+            >Blocks</button>
+          </div>
         </div>
 
         <div class="input-group">
           <div class="input-header-row">
-            <label for="fragInput">Total Fragments</label>
+            <label id="fragInputLabel" for="fragInput">Total Fragments</label>
+            <span class="cell-badge">INPUT</span>
           </div>
 
           <div id="fragInputBox" class="gold-input-box">
@@ -2777,6 +3562,7 @@
             <div class="step-controls">
               <button
                 type="button"
+                id="stepMinusBtn"
                 class="btn-game btn-step btn-step-minus"
                 data-step="-2"
                 onclick="window.stepFragments(-2)"
@@ -2784,6 +3570,7 @@
               >-2</button>
               <button
                 type="button"
+                id="stepPlusBtn"
                 class="btn-game btn-step btn-step-plus"
                 data-step="2"
                 onclick="window.stepFragments(2)"
@@ -2792,12 +3579,12 @@
             </div>
           </div>
 
-          <div class="preset-row" role="group" aria-label="Quick Fragment Stacks">
+          <div id="presetRow" class="preset-row" role="group" aria-label="Quick Input Stacks">
             <button type="button" class="btn-game preset-btn" data-val="50" onclick="window.setFragments(50)">50</button>
             <button type="button" class="btn-game preset-btn" data-val="200" onclick="window.setFragments(200)">200</button>
             <button type="button" class="btn-game preset-btn" data-val="1000" onclick="window.setFragments(1000)">1,000</button>
             <button type="button" class="btn-game preset-btn" data-val="5000" onclick="window.setFragments(5000)">5,000</button>
-            <button type="button" class="btn-game preset-btn active" data-val="10738" onclick="window.setFragments(10738)" title="5,369 trees × 2">10,738 (FULL FARM)</button>
+            <button type="button" class="btn-game preset-btn" data-val="10738" onclick="window.setFragments(10738)" title="5,369 trees × 2">10,738 (FULL FARM)</button>
           </div>
 
           <div id="inputMeta" class="input-meta">
@@ -2850,7 +3637,7 @@
 
         <div class="summary-grid">
           <div class="stat-box">
-            <div class="stat-label">Blocks Grown</div>
+            <div id="sumBlocksLabel" class="stat-label">Blocks Grown</div>
             <div id="sumBlocks" class="stat-value">48,321</div>
             <div id="sumTreesLeftover" class="stat-sub">5,369 trees</div>
           </div>
@@ -2904,15 +3691,15 @@
           <thead>
             <tr>
               <th>Cycle #</th>
-              <th>Start Frags</th>
-              <th>Trees</th>
-              <th>Blocks</th>
-              <th>Coins</th>
-              <th>Harvest XP</th>
-              <th>Break XP</th>
-              <th>Total XP</th>
-              <th>Ending Frags</th>
-              <th>Net Gain</th>
+              <th id="thStartCol">Start Frags</th>
+              <th id="thTreesCol">Trees</th>
+              <th id="thBlocksCol">Blocks</th>
+              <th id="thCoinsCol">Coins</th>
+              <th id="thHarvestXpCol">Harvest XP</th>
+              <th id="thBreakXpCol">Break XP</th>
+              <th id="thTotalXpCol">Total XP</th>
+              <th id="thEndFragsCol">Ending Frags</th>
+              <th id="thNetGainCol">Net Gain</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -3060,6 +3847,113 @@
     </div>
   </div>
 
+  <!-- Post-Loading Disclaimer Pop-Up Modal -->
+  <div
+    id="disclaimerModal"
+    class="block-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="disclaimerModalTitle"
+    onclick="window.handleDisclaimerBackdropClick(event)"
+  >
+    <div class="block-modal-card disclaimer-modal-card">
+      <span class="disclaimer-modal-badge">Beta Notice</span>
+      <div id="disclaimerModalTitle" class="disclaimer-modal-title">Disclaimer</div>
+      <p class="disclaimer-modal-body">
+        This calculator is currently in testing. You should expect roughly <span class="disclaimer-modal-highlight">20% higher actual gains</span> than the conservative estimates generated here.
+      </p>
+      <button
+        type="button"
+        class="disclaimer-modal-btn"
+        onclick="window.closeDisclaimerModal()"
+      >Got It</button>
+    </div>
+  </div>
+
+  <!-- Small Floating AI Assistant Drawer -->
+  <button
+    type="button"
+    id="aiChatToggleBtn"
+    class="ai-chat-btn"
+    aria-expanded="false"
+    aria-controls="aiChatDrawer"
+    onclick="window.toggleAiChat()"
+    title="Chat with Vaun ChatBot"
+  >
+    <svg class="ai-chat-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M4 4.5C4 3.67 4.67 3 5.5 3H14.5C15.33 3 16 3.67 16 4.5V11.5C16 12.33 15.33 13 14.5 13H8.5L5 16V13H5.5C4.67 13 4 12.33 4 11.5V4.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="8" cy="8" r="1" fill="currentColor"/>
+      <circle cx="12" cy="8" r="1" fill="currentColor"/>
+    </svg>
+    <span>Vaun ChatBot</span>
+    <span class="ai-chat-dot" aria-hidden="true"></span>
+  </button>
+
+  <aside
+    id="aiChatDrawer"
+    class="ai-chat-drawer"
+    role="dialog"
+    aria-label="Vaun ChatBot Assistant"
+  >
+    <div class="ai-chat-header">
+      <div class="ai-chat-title-wrap">
+        <span class="ai-chat-dot" aria-hidden="true"></span>
+        <span>Vaun ChatBot</span>
+      </div>
+      <button
+        type="button"
+        class="ai-chat-close"
+        onclick="window.toggleAiChat(false)"
+        aria-label="Close Vaun ChatBot"
+      >Close</button>
+    </div>
+    <div id="aiChatMessages" class="ai-chat-messages">
+      <div class="ai-msg assistant">Hey! I’m Vaun ChatBot. You can ask me anything, like rarity, growth time, how many blocks do I need to break, and more!</div>
+      <div class="ai-msg assistant">Disclaimer: Answers might not be accurate, and I’m not an AI so I can’t reply to your personal stuff.</div>
+    </div>
+      <div class="ai-chat-quick-prompts" aria-label="Sample Questions">
+      <button type="button" class="ai-quick-btn" onclick="window.askSampleQuestion('How many blocks do I need to break to gain 500,000 coins?')">Blocks for 500k coins?</button>
+      <button type="button" class="ai-quick-btn" onclick="window.askSampleQuestion('How many frags or blocks do i need so that i can get 10k fragments per cycle')">10k frags/cycle?</button>
+      <button type="button" class="ai-quick-btn" onclick="window.askSampleQuestion('Best skill combo for coins?')">Best coin skills?</button>
+    </div>
+    <form id="aiChatForm" class="ai-chat-form" onsubmit="window.sendAiChatMessage(event)">
+      <input
+        id="aiChatInput"
+        type="text"
+        class="ai-chat-input"
+        placeholder="Ask Vaun ChatBot (e.g. blocks for 100k coins)..."
+        autocomplete="off"
+        aria-label="Message Vaun ChatBot"
+      />
+      <button type="submit" id="aiChatSendBtn" class="ai-chat-send">Send</button>
+    </form>
+  </aside>
+
+  <!-- Fake System Crash Screen -->
+  <div id="fakeCrashOverlay" class="fake-crash-overlay" role="alertdialog" aria-modal="true" aria-labelledby="fakeCrashTitle">
+    <div class="fake-crash-box">
+      <span class="fake-crash-badge">System Halted</span>
+      <div class="fake-crash-face">:(</div>
+      <div id="fakeCrashTitle" class="fake-crash-title">Goodbye Exception</div>
+      <div class="fake-crash-code">
+        STOP CODE: <span style="color: var(--gold); font-weight: 900;">0x0000BYE_VAUN_HALTED</span><br/>
+        MODULE: vaun-chatbot.core.sys<br/>
+        STATUS: Session terminated after receiving "BYE".<br/>
+        Dumping virtual farm memory... 100% COMPLETE.
+      </div>
+      <button type="button" class="fake-crash-reboot" onclick="window.recoverFromFakeCrash()">Reboot System</button>
+    </div>
+  </div>
+
+  <!-- Creepy "SELL ME YOUR SOUL" Easter Egg Screen -->
+  <div id="creepySoulOverlay" class="creepy-soul-overlay" role="dialog" aria-modal="true" aria-labelledby="creepySoulTitle">
+    <div class="creepy-soul-content">
+      <div id="creepySoulTitle" class="creepy-soul-title">SELL ME YOUR SOUL</div>
+      <div class="creepy-soul-sub">NO AMOUNT OF FRAGMENTS OR BLOCKS WILL SAVE YOUR POCKETS WITHOUT A PRICE.</div>
+      <button type="button" class="creepy-soul-dismiss" onclick="window.dismissCreepySoulMode()">Keep Your Soul</button>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -3141,6 +4035,7 @@
 
     var state = {
       selectedItem: 'cyber_chair',
+      inputMode: 'fragments',
       fragments: 0,
       hasInputValue: false,
       cycles: 10,
@@ -3263,6 +4158,36 @@
 
           osc.start(now);
           osc.stop(now + 0.08);
+        } catch (e) {}
+      }
+
+      function playTypingTickSound() {
+        try {
+          var ctx = ensureAudioContext();
+          if (!ctx) return;
+
+          var now = ctx.currentTime;
+          if (playTypingTickSound._lastTime && now - playTypingTickSound._lastTime < 0.045) {
+            return;
+          }
+          playTypingTickSound._lastTime = now;
+
+          var tickFreq = 720 + (Math.random() * 140 - 70);
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(tickFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(tickFreq * 0.72, now + 0.024);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.028, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.03);
         } catch (e) {}
       }
 
@@ -3398,14 +4323,86 @@
         };
       }
 
+      function computeBlockBreakCycle(startBlocks, stats) {
+        var item = stats.item;
+        var blocks = Math.max(0, Number(startBlocks) || 0);
+        var equivTrees = blocks / stats.blocksPerTree;
+        var initialFragsEquiv = equivTrees * item.fragsPerTree;
+        var leftoverFrags = 0;
+
+        var harvestXp = 0;
+        var breakXp = blocks * stats.breakXpPerBlock;
+        var totalXp = breakXp;
+        var bonusXp = 0;
+
+        var baseCoins = blocks * item.avgCoins;
+        var bonusCoins = blocks * stats.bonusCoinChance * stats.bonusCoinAmount;
+        var coins = baseCoins + bonusCoins;
+
+        var droppedFrags = blocks * item.fragDropRate;
+        var endingFrags = droppedFrags;
+        var netGain = endingFrags - initialFragsEquiv;
+
+        return {
+          startFrags: initialFragsEquiv,
+          trees: equivTrees,
+          leftoverFrags: leftoverFrags,
+          blocks: blocks,
+          harvestXp: harvestXp,
+          breakXp: breakXp,
+          totalXp: totalXp,
+          bonusXp: bonusXp,
+          coins: coins,
+          bonusCoins: bonusCoins,
+          droppedFrags: droppedFrags,
+          endingFrags: endingFrags,
+          netGain: netGain
+        };
+      }
+
       function render() {
         var stats = getEffectiveStats();
         var item = stats.item;
-        var c1 = computeCycle(state.fragments, stats);
+        var isBlocksMode = state.inputMode === 'blocks';
+        var c1 = isBlocksMode
+          ? computeBlockBreakCycle(state.fragments, stats)
+          : computeCycle(state.fragments, stats);
+
+        var modeFragsBtn = document.getElementById('modeFragsBtn');
+        var modeBlocksBtn = document.getElementById('modeBlocksBtn');
+        var inputPanelTitle = document.getElementById('inputPanelTitle');
+        var fragInputLabel = document.getElementById('fragInputLabel');
+        var stepMinusBtn = document.getElementById('stepMinusBtn');
+        var stepPlusBtn = document.getElementById('stepPlusBtn');
+
+        if (modeFragsBtn) {
+          modeFragsBtn.classList.toggle('active', !isBlocksMode);
+          modeFragsBtn.setAttribute('aria-pressed', !isBlocksMode ? 'true' : 'false');
+        }
+        if (modeBlocksBtn) {
+          modeBlocksBtn.classList.toggle('active', isBlocksMode);
+          modeBlocksBtn.setAttribute('aria-pressed', isBlocksMode ? 'true' : 'false');
+        }
+        if (inputPanelTitle) {
+          inputPanelTitle.textContent = isBlocksMode ? 'Starting Blocks' : 'Starting Fragments';
+        }
+        if (fragInputLabel) {
+          fragInputLabel.textContent = isBlocksMode ? 'Total Blocks' : 'Total Fragments';
+        }
+        if (stepMinusBtn) {
+          stepMinusBtn.textContent = isBlocksMode ? '-10' : '-2';
+          stepMinusBtn.setAttribute('aria-label', isBlocksMode ? 'Subtract 10 blocks' : 'Subtract 2 fragments');
+        }
+        if (stepPlusBtn) {
+          stepPlusBtn.textContent = isBlocksMode ? '+10' : '+2';
+          stepPlusBtn.setAttribute('aria-label', isBlocksMode ? 'Add 10 blocks' : 'Add 2 fragments');
+        }
 
         var fragInput = document.getElementById('fragInput');
         var fragInputBox = document.getElementById('fragInputBox');
         if (fragInput) {
+          fragInput.placeholder = isBlocksMode ? 'INPUT YOUR BLOCKS HERE' : 'INPUT YOUR FRAGMENTS HERE';
+          fragInput.setAttribute('aria-label', isBlocksMode ? 'Total Blocks' : 'Total Fragments');
           if (!state.hasInputValue) {
             if (fragInput.value !== '') fragInput.value = '';
           } else if (Number(fragInput.value) !== state.fragments) {
@@ -3447,6 +4444,29 @@
           activeSkillCountEl.textContent = '(' + activeCount + ' / 11 Active)';
         }
 
+        var presetRow = document.getElementById('presetRow');
+        if (presetRow) {
+          var desiredMode = isBlocksMode ? 'blocks' : 'fragments';
+          if (presetRow.getAttribute('data-mode') !== desiredMode) {
+            presetRow.setAttribute('data-mode', desiredMode);
+            if (isBlocksMode) {
+              presetRow.innerHTML =
+                '<button type="button" class="btn-game preset-btn" data-val="50" onclick="window.setFragments(50)">50</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="200" onclick="window.setFragments(200)">200</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="1000" onclick="window.setFragments(1000)">1,000</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="5000" onclick="window.setFragments(5000)">5,000</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="48321" onclick="window.setFragments(48321)" title="5,369 trees × 9 blocks">48,321 (FULL FARM)</button>';
+            } else {
+              presetRow.innerHTML =
+                '<button type="button" class="btn-game preset-btn" data-val="50" onclick="window.setFragments(50)">50</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="200" onclick="window.setFragments(200)">200</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="1000" onclick="window.setFragments(1000)">1,000</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="5000" onclick="window.setFragments(5000)">5,000</button>' +
+                '<button type="button" class="btn-game preset-btn" data-val="10738" onclick="window.setFragments(10738)" title="5,369 trees × 2">10,738 (FULL FARM)</button>';
+            }
+          }
+        }
+
         var presetBtns = document.querySelectorAll('.preset-btn');
         for (var p = 0; p < presetBtns.length; p++) {
           var pVal = Number(presetBtns[p].getAttribute('data-val'));
@@ -3461,7 +4481,11 @@
 
         var inputMeta = document.getElementById('inputMeta');
         if (inputMeta) {
-          inputMeta.textContent = fmtInt(c1.trees) + ' trees' + (c1.leftoverFrags > 0 ? ' (' + c1.leftoverFrags + ' frag left)' : '');
+          if (isBlocksMode) {
+            inputMeta.textContent = fmtInt(c1.blocks) + ' blocks → ~' + fmtDec(c1.endingFrags) + ' frags';
+          } else {
+            inputMeta.textContent = fmtInt(c1.trees) + ' trees' + (c1.leftoverFrags > 0 ? ' (' + c1.leftoverFrags + ' frag left)' : '');
+          }
         }
 
         var paramBlockName = document.getElementById('paramBlockName');
@@ -3497,11 +4521,20 @@
           paramBreakXp.textContent = fmtDec(stats.breakXpPerBlock) + ' XP / block';
         }
 
+        var sumBlocksLabel = document.getElementById('sumBlocksLabel');
         var sumBlocks = document.getElementById('sumBlocks');
-        if (sumBlocks) sumBlocks.textContent = fmtInt(c1.blocks);
-
         var sumTreesLeftover = document.getElementById('sumTreesLeftover');
-        if (sumTreesLeftover) sumTreesLeftover.textContent = fmtInt(c1.trees) + ' trees';
+        if (isBlocksMode) {
+          var equivTrees = c1.blocks / stats.blocksPerTree;
+          var initialFragsEquiv = equivTrees * item.fragsPerTree;
+          if (sumBlocksLabel) sumBlocksLabel.textContent = 'Initial Fragments';
+          if (sumBlocks) sumBlocks.textContent = fmtDec(initialFragsEquiv);
+          if (sumTreesLeftover) sumTreesLeftover.textContent = fmtDec(equivTrees) + ' trees';
+        } else {
+          if (sumBlocksLabel) sumBlocksLabel.textContent = 'Blocks Grown';
+          if (sumBlocks) sumBlocks.textContent = fmtInt(c1.blocks);
+          if (sumTreesLeftover) sumTreesLeftover.textContent = fmtInt(c1.trees) + ' trees';
+        }
 
         var sumCoins = document.getElementById('sumCoins');
         if (sumCoins) sumCoins.textContent = fmtInt(c1.coins);
@@ -3541,16 +4574,44 @@
 
         var gainBadge = document.getElementById('sumGainBadge');
         if (gainBadge) {
-          var pct = c1.startFrags > 0 ? (c1.netGain / c1.startFrags) * 100 : 0;
-          var sign = c1.netGain >= 0 ? '+' : '';
-          gainBadge.textContent = sign + fmtDec(c1.netGain) + ' (' + sign + fmtDec(pct) + '%)';
-          gainBadge.classList.toggle('negative', c1.netGain < 0);
+          if (isBlocksMode) {
+            gainBadge.textContent = '+' + fmtDec(c1.endingFrags) + ' Frags';
+            gainBadge.classList.remove('negative');
+          } else {
+            var pct = c1.startFrags > 0 ? (c1.netGain / c1.startFrags) * 100 : 0;
+            var sign = c1.netGain >= 0 ? '+' : '';
+            gainBadge.textContent = sign + fmtDec(c1.netGain) + ' (' + sign + fmtDec(pct) + '%)';
+            gainBadge.classList.toggle('negative', c1.netGain < 0);
+          }
         }
 
         var tableBody = document.getElementById('tableBody');
         var tableFoot = document.getElementById('tableFoot');
+        var thStartCol = document.getElementById('thStartCol');
+        var thTreesCol = document.getElementById('thTreesCol');
+        var thBlocksCol = document.getElementById('thBlocksCol');
+        var thCoinsCol = document.getElementById('thCoinsCol');
+        var thHarvestXpCol = document.getElementById('thHarvestXpCol');
+        var thBreakXpCol = document.getElementById('thBreakXpCol');
+        var thTotalXpCol = document.getElementById('thTotalXpCol');
+        var thEndFragsCol = document.getElementById('thEndFragsCol');
+        var thNetGainCol = document.getElementById('thNetGainCol');
+
+        if (thStartCol) thStartCol.textContent = isBlocksMode ? 'Start Blocks' : 'Start Frags';
+        if (thTreesCol) thTreesCol.textContent = isBlocksMode ? 'Tree Equiv.' : 'Trees';
+        if (thBlocksCol) thBlocksCol.textContent = isBlocksMode ? 'Blocks Broken' : 'Blocks';
+        if (thCoinsCol) thCoinsCol.textContent = isBlocksMode ? 'Coins Earned' : 'Coins';
+        if (thHarvestXpCol) thHarvestXpCol.textContent = isBlocksMode ? 'Harvest XP' : 'Harvest XP';
+        if (thBreakXpCol) thBreakXpCol.textContent = isBlocksMode ? 'Break XP' : 'Break XP';
+        if (thTotalXpCol) thTotalXpCol.textContent = isBlocksMode ? 'Total XP' : 'Total XP';
+        if (thEndFragsCol) thEndFragsCol.textContent = isBlocksMode ? 'Frags Dropped' : 'Ending Frags';
+        if (thNetGainCol) thNetGainCol.textContent = isBlocksMode ? 'Frag Yield' : 'Net Gain';
+
         if (tableBody && tableFoot) {
-          var currFrags = state.fragments;
+          var currFrags = isBlocksMode ? 0 : state.fragments;
+          var initialBaselineFrags = isBlocksMode
+            ? (state.fragments / stats.blocksPerTree) * item.fragsPerTree
+            : state.fragments;
           var sumTrees = 0;
           var sumBlocksTotal = 0;
           var sumCoinsTotal = 0;
@@ -3561,7 +4622,9 @@
           var bodyHtml = '';
 
           for (var c = 1; c <= state.cycles; c++) {
-            var res = computeCycle(currFrags, stats);
+            var res = (c === 1 && isBlocksMode)
+              ? computeBlockBreakCycle(state.fragments, stats)
+              : computeCycle(currFrags, stats);
             sumTrees += res.trees;
             sumBlocksTotal += res.blocks;
             sumCoinsTotal += res.coins;
@@ -3572,11 +4635,17 @@
 
             var rowSign = res.netGain >= 0 ? '+' : '';
             var gainClass = res.netGain >= 0 ? 'val-gain' : 'val-loss';
+            var startCellText = (c === 1 && isBlocksMode)
+              ? fmtInt(state.fragments) + ' Blocks (' + fmtDec(res.startFrags) + ' Frags)'
+              : fmtDec(res.startFrags) + (isBlocksMode ? ' Frags' : '');
+            var treesCellText = (c === 1 && isBlocksMode)
+              ? fmtDec(res.trees)
+              : fmtInt(res.trees);
 
             bodyHtml += '<tr>' +
               '<td>Cycle ' + c + '</td>' +
-              '<td>' + fmtDec(res.startFrags) + '</td>' +
-              '<td>' + fmtInt(res.trees) + '</td>' +
+              '<td>' + startCellText + '</td>' +
+              '<td>' + treesCellText + '</td>' +
               '<td>' + fmtInt(res.blocks) + '</td>' +
               '<td class="val-gold">' + fmtInt(res.coins) + '</td>' +
               '<td>' + fmtInt(res.harvestXp) + '</td>' +
@@ -3591,14 +4660,18 @@
 
           tableBody.innerHTML = bodyHtml;
 
-          var totalNet = lastEndFrags - state.fragments;
+          var totalNet = lastEndFrags - initialBaselineFrags;
           var totalSign = totalNet >= 0 ? '+' : '';
           var totalGainClass = totalNet >= 0 ? 'val-gain' : 'val-loss';
+          var footStartText = isBlocksMode
+            ? fmtInt(state.fragments) + ' Blocks (' + fmtDec(initialBaselineFrags) + ' Frags)'
+            : fmtDec(state.fragments);
+          var footTreesText = isBlocksMode ? fmtDec(sumTrees) : fmtInt(sumTrees);
 
           tableFoot.innerHTML = '<tr>' +
             '<td>Total (' + state.cycles + 'x)</td>' +
-            '<td>' + fmtDec(state.fragments) + '</td>' +
-            '<td>' + fmtInt(sumTrees) + '</td>' +
+            '<td>' + footStartText + '</td>' +
+            '<td>' + footTreesText + '</td>' +
             '<td>' + fmtInt(sumBlocksTotal) + '</td>' +
             '<td class="val-gold">' + fmtInt(sumCoinsTotal) + '</td>' +
             '<td>' + fmtInt(sumHarvestXpTotal) + '</td>' +
@@ -3722,11 +4795,1708 @@
         }
       };
 
+      window.openDisclaimerModal = function () {
+        var dModal = document.getElementById('disclaimerModal');
+        if (!dModal) return;
+        dModal.classList.remove('closing');
+        dModal.classList.add('open');
+        var cardEl = dModal.querySelector('.block-modal-card');
+        if (cardEl) {
+          cardEl.style.animation = 'none';
+          void cardEl.offsetWidth;
+          cardEl.style.animation = '';
+        }
+      };
+
+      var closeDisclaimerTimer = null;
+      window.closeDisclaimerModal = function () {
+        var dModal = document.getElementById('disclaimerModal');
+        if (!dModal || !dModal.classList.contains('open') || dModal.classList.contains('closing')) return;
+        playClickSound(600);
+        dModal.classList.add('closing');
+        if (closeDisclaimerTimer) clearTimeout(closeDisclaimerTimer);
+        closeDisclaimerTimer = setTimeout(function () {
+          dModal.classList.remove('open');
+          dModal.classList.remove('closing');
+        }, 230);
+      };
+
+      window.handleDisclaimerBackdropClick = function (event) {
+        if (event && event.target && event.target.id === 'disclaimerModal') {
+          window.closeDisclaimerModal();
+        }
+      };
+
+      var aiSending = false;
+      var aiTypingTimer = null;
+      var pendingBlockQuestion = '';
+      var lastReplyWasUnavailable = false;
+      var lastBotAnswerText = '';
+      var lastBotQuestionText = '';
+      var lastCyclePdfContext = null;
+      var lastMentionedFarmable = null;
+
+      function detectFarmableFromText(text) {
+        var q = String(text || '').toLowerCase();
+        if (q.includes('scifi ent') || q.includes('sci-fi ent') || q.includes('scifi entrance') || q.includes('sci-fi entrance') || q.includes('entrance')) {
+          return FARMABLES.scifi_ent;
+        }
+        if (q.includes('scifi bg') || q.includes('sci-fi bg') || q.includes('scifi background') || q.includes('sci-fi background') || q.includes('background') || q.includes('bg')) {
+          return FARMABLES.scifi_bg;
+        }
+        if (q.includes('sunset') || q.includes('wallpaper')) {
+          return FARMABLES.sunset;
+        }
+        if (q.includes('cyber') || q.includes('chair')) {
+          return FARMABLES.cyber_chair;
+        }
+        return null;
+      }
+
+      function getStatsForFarmable(farmableObj) {
+        var prevSelected = state.selectedItem;
+        state.selectedItem = farmableObj.id;
+        var computed = getEffectiveStats();
+        state.selectedItem = prevSelected;
+        return computed;
+      }
+
+      function parseTargetNumber(rawStr) {
+        if (!rawStr) return NaN;
+        var cleaned = String(rawStr).toLowerCase().replace(/,/g, '').trim();
+        var match = cleaned.match(/^([\d.]+)\s*([kmb])?$/);
+        if (!match) return NaN;
+        var base = Number(match[1]);
+        if (!Number.isFinite(base)) return NaN;
+        var suffix = match[2] || '';
+        if (suffix === 'k') return base * 1000;
+        if (suffix === 'm') return base * 1000000;
+        if (suffix === 'b') return base * 1000000000;
+        return base;
+      }
+
+      function appendAiMessage(role, text) {
+        var box = document.getElementById('aiChatMessages');
+        if (!box) return null;
+        var div = document.createElement('div');
+        div.className = 'ai-msg ' + (role === 'user' ? 'user' : 'assistant');
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+        return div;
+      }
+
+      function createAiTypingBubble() {
+        var box = document.getElementById('aiChatMessages');
+        if (!box) return null;
+        var div = document.createElement('div');
+        div.className = 'ai-msg assistant typing';
+        div.setAttribute('aria-label', 'Vaun ChatBot is typing');
+        div.innerHTML =
+          '<span class="ai-typing-dot"></span>' +
+          '<span class="ai-typing-dot"></span>' +
+          '<span class="ai-typing-dot"></span>';
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+        return div;
+      }
+
+      function streamAiReply(bubbleEl, fullText) {
+        return new Promise(function (resolve) {
+          if (!bubbleEl) {
+            resolve();
+            return;
+          }
+          if (aiTypingTimer) {
+            clearInterval(aiTypingTimer);
+            aiTypingTimer = null;
+          }
+          var text = String(fullText || '');
+          var idx = 0;
+          var step = text.length > 260 ? 5 : (text.length > 120 ? 3 : 2);
+          bubbleEl.textContent = '';
+
+          aiTypingTimer = setInterval(function () {
+            idx = Math.min(text.length, idx + step);
+            bubbleEl.textContent = text.slice(0, idx);
+            playTypingTickSound();
+            var box = document.getElementById('aiChatMessages');
+            if (box) box.scrollTop = box.scrollHeight;
+            if (idx >= text.length) {
+              clearInterval(aiTypingTimer);
+              aiTypingTimer = null;
+              resolve();
+            }
+          }, 16);
+        });
+      }
+
+      function appendUnavailableQuestionButton() {
+        var box = document.getElementById('aiChatMessages');
+        if (!box) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-fallback-btn';
+        btn.textContent = 'Question not available? See what I can answer';
+        btn.onclick = function () {
+          if (btn.parentNode) {
+            btn.parentNode.removeChild(btn);
+          }
+          window.askSampleQuestion('help');
+        };
+        box.appendChild(btn);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function isPdfExportRequest(text) {
+        var q = String(text || '').toLowerCase().trim();
+        if (!q.includes('pdf')) return false;
+        return (
+          q.includes('generate') ||
+          q.includes('export') ||
+          q.includes('download') ||
+          q.includes('save') ||
+          q.includes('make') ||
+          q.includes('create') ||
+          q.includes('answer') ||
+          q.includes('reply') ||
+          q.includes('chat') ||
+          q.includes('cycle') ||
+          q.includes('projection')
+        );
+      }
+
+      function buildCycleProjectionData(options) {
+        var opts = options || {};
+        var matchedBlock = detectFarmableFromText(opts.prompt || '') || lastMentionedFarmable;
+        var targetItem = matchedBlock || (FARMABLES[state.selectedItem] || FARMABLES.cyber_chair);
+        var stats = getStatsForFarmable(targetItem);
+
+        var requestedCycles = Number(opts.cycles);
+        if (!Number.isFinite(requestedCycles) || requestedCycles < 1) {
+          requestedCycles = state.cycles || 10;
+        }
+        var numCycles = sanitizeCycleCount(requestedCycles);
+
+        var baseStartFrags = Number(opts.startFrags);
+        if (!Number.isFinite(baseStartFrags) || baseStartFrags <= 0) {
+          if (state.hasInputValue && state.fragments > 0) {
+            baseStartFrags = state.inputMode === 'blocks'
+              ? (state.fragments / stats.blocksPerTree) * targetItem.fragsPerTree
+              : state.fragments;
+          } else {
+            baseStartFrags = 10738;
+          }
+        }
+
+        var currFrags = baseStartFrags;
+        var totTrees = 0;
+        var totBlocks = 0;
+        var totCoins = 0;
+        var totHarvestXp = 0;
+        var totBreakXp = 0;
+        var totAllXp = 0;
+        var lastEndFrags = currFrags;
+        var cycleRows = [];
+
+        for (var c = 1; c <= numCycles; c++) {
+          var res = computeCycle(currFrags, stats);
+          totTrees += res.trees;
+          totBlocks += res.blocks;
+          totCoins += res.coins;
+          totHarvestXp += res.harvestXp;
+          totBreakXp += res.breakXp;
+          totAllXp += res.totalXp;
+          lastEndFrags = res.endingFrags;
+
+          cycleRows.push({
+            cycle: c,
+            startFrags: res.startFrags,
+            trees: res.trees,
+            blocks: res.blocks,
+            coins: res.coins,
+            harvestXp: res.harvestXp,
+            breakXp: res.breakXp,
+            totalXp: res.totalXp,
+            endingFrags: res.endingFrags,
+            netGain: res.netGain
+          });
+
+          currFrags = res.endingFrags;
+        }
+
+        var specificCycle = Number(opts.focusCycle);
+        var focusedRow = (Number.isFinite(specificCycle) && specificCycle >= 1 && specificCycle <= cycleRows.length)
+          ? cycleRows[specificCycle - 1]
+          : null;
+
+        return {
+          item: targetItem,
+          stats: stats,
+          numCycles: numCycles,
+          baseStartFrags: baseStartFrags,
+          totTrees: totTrees,
+          totBlocks: totBlocks,
+          totCoins: totCoins,
+          totHarvestXp: totHarvestXp,
+          totBreakXp: totBreakXp,
+          totAllXp: totAllXp,
+          lastEndFrags: lastEndFrags,
+          totalNetGain: lastEndFrags - baseStartFrags,
+          cycleRows: cycleRows,
+          focusedRow: focusedRow
+        };
+      }
+
+      function generateCycleSheetPDF(cycleData, questionLabel) {
+        var item = cycleData.item;
+        var numCycles = cycleData.numCycles;
+        var rows = [];
+
+        for (var i = 0; i < cycleData.cycleRows.length; i++) {
+          var r = cycleData.cycleRows[i];
+          var sign = r.netGain >= 0 ? '+' : '';
+          rows.push([
+            'Cycle ' + r.cycle,
+            fmtDec(r.startFrags),
+            fmtInt(r.trees),
+            fmtInt(r.blocks),
+            fmtInt(r.coins),
+            fmtInt(r.harvestXp),
+            fmtInt(r.breakXp),
+            fmtInt(r.totalXp),
+            fmtDec(r.endingFrags),
+            sign + fmtDec(r.netGain)
+          ]);
+        }
+
+        var totSign = cycleData.totalNetGain >= 0 ? '+' : '';
+        var totalRow = [
+          'Total (' + numCycles + 'x)',
+          fmtDec(cycleData.baseStartFrags),
+          fmtInt(cycleData.totTrees),
+          fmtInt(cycleData.totBlocks),
+          fmtInt(cycleData.totCoins),
+          fmtInt(cycleData.totHarvestXp),
+          fmtInt(cycleData.totBreakXp),
+          fmtInt(cycleData.totAllXp),
+          fmtDec(cycleData.lastEndFrags),
+          totSign + fmtDec(cycleData.totalNetGain)
+        ];
+
+        var scale = 2;
+        var pageW = 1214;
+        var headerBlockH = 155;
+        var rowH = 30;
+        var tableTop = headerBlockH;
+        var tableH = (rows.length + 2) * rowH;
+        var footerBlockH = 44;
+        var pageH = tableTop + tableH + footerBlockH;
+
+        var canvas = document.createElement('canvas');
+        canvas.width = pageW * scale;
+        canvas.height = pageH * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        var cols = [
+          { label: 'Cycle #', width: 88, align: 'left' },
+          { label: 'Start Frags', width: 122, align: 'right' },
+          { label: 'Trees', width: 92, align: 'right' },
+          { label: 'Blocks', width: 114, align: 'right' },
+          { label: 'Coins', width: 126, align: 'right' },
+          { label: 'Harvest XP', width: 122, align: 'right' },
+          { label: 'Break XP', width: 128, align: 'right' },
+          { label: 'Total XP', width: 134, align: 'right' },
+          { label: 'Ending Frags', width: 126, align: 'right' },
+          { label: 'Net Gain', width: 142, align: 'right' }
+        ];
+
+        var gridLeft = 24;
+        var totalGridW = cols.reduce(function (acc, cObj) { return acc + cObj.width; }, 0);
+        if (gridLeft + totalGridW + 24 > pageW) {
+          pageW = gridLeft + totalGridW + 24;
+          canvas.width = pageW * scale;
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        }
+
+        ctx.fillStyle = '#f8fbff';
+        ctx.fillRect(0, 0, pageW, pageH);
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(24, 18, pageW - 48, 38);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText("VAUN'S FARMING CALCULATOR — CHATBOT CYCLE PROJECTION", 38, 37);
+
+        var metaItems = [
+          ['Block', item.name + ' (R' + item.rarity + ' • ' + item.craftTime + ')'],
+          ['Start Frags', fmtInt(cycleData.baseStartFrags) + ' (' + numCycles + ' Cycles)'],
+          ['Total Coins', '~' + fmtInt(cycleData.totCoins)],
+          ['Total XP', '~' + fmtInt(cycleData.totAllXp)],
+          ['Ending Frags', '~' + fmtDec(cycleData.lastEndFrags)],
+          ['Prompt', questionLabel ? String(questionLabel).slice(0, 56) : 'Cycle Projection']
+        ];
+
+        var metaTop = 66;
+        var metaCellW = (pageW - 48) / 3;
+        var metaRowH = 36;
+        for (var m = 0; m < metaItems.length; m++) {
+          var colIdx = m % 3;
+          var rowIdx = Math.floor(m / 3);
+          var mx = 24 + colIdx * metaCellW;
+          var my = metaTop + rowIdx * metaRowH;
+
+          ctx.fillStyle = '#eff6ff';
+          ctx.fillRect(mx, my, metaCellW, metaRowH);
+          ctx.strokeStyle = '#93c5fd';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(mx, my, metaCellW, metaRowH);
+
+          ctx.fillStyle = '#1d4ed8';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(metaItems[m][0].toUpperCase(), mx + 8, my + 11);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 12px monospace';
+          ctx.fillText(String(metaItems[m][1]), mx + 8, my + 25);
+        }
+
+        var allGridRows = [cols.map(function (cObj) { return cObj.label; })]
+          .concat(rows)
+          .concat([totalRow]);
+
+        for (var r = 0; r < allGridRows.length; r++) {
+          var ry = tableTop + r * rowH;
+          var isHeader = r === 0;
+          var isTotal = r === allGridRows.length - 1;
+          var isEven = r > 0 && !isTotal && r % 2 === 0;
+
+          var cx = gridLeft;
+          for (var col = 0; col < cols.length; col++) {
+            var cw = cols[col].width;
+            var cellText = String(allGridRows[r][col]);
+
+            if (isHeader) {
+              ctx.fillStyle = '#1d4ed8';
+            } else if (isTotal) {
+              ctx.fillStyle = '#dbeafe';
+            } else if (isEven) {
+              ctx.fillStyle = '#f0f7ff';
+            } else {
+              ctx.fillStyle = '#ffffff';
+            }
+            ctx.fillRect(cx, ry, cw, rowH);
+
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx, ry, cw, rowH);
+
+            if (isHeader) {
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 12px sans-serif';
+            } else if (isTotal) {
+              ctx.fillStyle = '#1e3a8a';
+              ctx.font = 'bold 12px monospace';
+            } else {
+              ctx.fillStyle = col === 4 ? '#1e40af' : '#0f172a';
+              ctx.font = col === 0 ? 'bold 12px sans-serif' : '12px monospace';
+            }
+
+            var padX = 8;
+            var textY = ry + rowH / 2 + 1;
+            if (cols[col].align === 'right' && !isHeader) {
+              var w = ctx.measureText(cellText).width;
+              ctx.fillText(cellText, Math.max(cx + padX, cx + cw - padX - w), textY);
+            } else {
+              ctx.fillText(cellText, cx + padX, textY);
+            }
+
+            cx += cw;
+          }
+        }
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText("Generated by Vaun ChatBot Cycle Connector • Projected estimates.", 24, pageH - 16);
+
+        var jpgDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        var base64Jpg = jpgDataUrl.split(',')[1];
+        var binaryStr = atob(base64Jpg);
+        var jpgBytes = new Uint8Array(binaryStr.length);
+        for (var b = 0; b < binaryStr.length; b++) {
+          jpgBytes[b] = binaryStr.charCodeAt(b);
+        }
+
+        var pdfPageW = 792;
+        var pdfPageH = 612;
+        var margin = 28;
+        var maxW = pdfPageW - margin * 2;
+        var maxH = pdfPageH - margin * 2;
+        var ratio = Math.min(maxW / pageW, maxH / pageH);
+        var drawW = (pageW * ratio).toFixed(2);
+        var drawH = (pageH * ratio).toFixed(2);
+        var drawX = ((pdfPageW - Number(drawW)) / 2).toFixed(2);
+        var drawY = (pdfPageH - margin - Number(drawH)).toFixed(2);
+        var contentStream = 'q ' + drawW + ' 0 0 ' + drawH + ' ' + drawX + ' ' + drawY + ' cm /Im1 Do Q\n';
+
+        var encoder = new TextEncoder();
+        var chunks = [];
+        var offsets = [0];
+        var totalLen = 0;
+
+        function pushString(str) {
+          var arr = encoder.encode(str);
+          chunks.push(arr);
+          totalLen += arr.length;
+        }
+        function pushBytes(arr) {
+          chunks.push(arr);
+          totalLen += arr.length;
+        }
+        function startObj(id) {
+          offsets.push(totalLen);
+          pushString(id + ' 0 obj\n');
+        }
+        function endObj() {
+          pushString('endobj\n');
+        }
+
+        pushString('%PDF-1.4\n');
+        startObj(1);
+        pushString('<< /Type /Catalog /Pages 2 0 R >>\n');
+        endObj();
+        startObj(2);
+        pushString('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n');
+        endObj();
+        startObj(3);
+        pushString('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfPageW + ' ' + pdfPageH + '] /Contents 4 0 R /Resources << /XObject << /Im1 5 0 R >> >> >>\n');
+        endObj();
+        startObj(4);
+        pushString('<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + 'endstream\n');
+        endObj();
+        startObj(5);
+        pushString('<< /Type /XObject /Subtype /Image /Width ' + (pageW * scale) + ' /Height ' + (pageH * scale) + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpgBytes.length + ' >>\nstream\n');
+        pushBytes(jpgBytes);
+        pushString('\nendstream\n');
+        endObj();
+
+        var xrefStart = totalLen;
+        pushString('xref\n0 ' + offsets.length + '\n');
+        pushString('0000000000 65535 f \n');
+        for (var o = 1; o < offsets.length; o++) {
+          var offPad = ('0000000000' + offsets[o]).slice(-10);
+          pushString(offPad + ' 00000 n \n');
+        }
+        pushString('trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF');
+
+        var blob = new Blob(chunks, { type: 'application/pdf' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        var safeItemId = String(item.id || 'item').replace(/[^a-z0-9_-]/gi, '');
+        link.download = 'Vaun-Cycle-' + safeItemId + '-' + numCycles + 'cycles.pdf';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 2000);
+      }
+
+      function extractCycleOptionsFromPrompt(promptText) {
+        var q = String(promptText || '').toLowerCase();
+        var cycleCountMatch = q.match(/(\d+)\s*(?:cycles?|x)\b/i);
+        var specificCycleMatch = q.match(/\bcycle\s*#?\s*(\d+)\b/i);
+        var fragMatch = q.match(/([\d,.]+\s*[kmb]?)\s*(?:frags?|fragments?)/i);
+
+        var cycles = cycleCountMatch ? sanitizeCycleCount(cycleCountMatch[1]) : null;
+        var focusCycle = specificCycleMatch ? Math.max(1, Math.min(MAX_CYCLES, parseInt(specificCycleMatch[1], 10))) : null;
+        if (focusCycle && (!cycles || cycles < focusCycle)) {
+          cycles = Math.min(MAX_CYCLES, Math.max(focusCycle, state.cycles || 10));
+        }
+
+        var startFrags = fragMatch ? parseTargetNumber(fragMatch[1]) : NaN;
+        return {
+          prompt: promptText,
+          cycles: cycles,
+          focusCycle: focusCycle,
+          startFrags: startFrags
+        };
+      }
+
+      function syncCalculatorToCycleData(cycleData) {
+        if (!cycleData) return;
+        state.selectedItem = cycleData.item.id;
+        state.inputMode = 'fragments';
+        state.fragments = getSanitizedFragments(cycleData.baseStartFrags);
+        state.hasInputValue = state.fragments > 0;
+        state.cycles = sanitizeCycleCount(cycleData.numCycles);
+        render();
+      }
+
+      window.generateChatAnswerPDF = function (questionText, answerText) {
+        playClickSound(660);
+        var qLower = String(questionText || '').toLowerCase();
+        var explicitBlockInPdf = detectFarmableFromText(questionText || '');
+        var activeContext = lastCyclePdfContext;
+
+        if (explicitBlockInPdf && (!activeContext || activeContext.item.id !== explicitBlockInPdf.id)) {
+          activeContext = buildCycleProjectionData({
+            prompt: questionText,
+            cycles: activeContext ? activeContext.numCycles : state.cycles,
+            startFrags: activeContext ? activeContext.baseStartFrags : undefined
+          });
+          lastCyclePdfContext = activeContext;
+        } else if (!explicitBlockInPdf && lastMentionedFarmable && activeContext && activeContext.item.id !== lastMentionedFarmable.id) {
+          activeContext = buildCycleProjectionData({
+            prompt: lastMentionedFarmable.name,
+            cycles: activeContext.numCycles,
+            startFrags: activeContext.baseStartFrags
+          });
+          lastCyclePdfContext = activeContext;
+        }
+
+        if (activeContext && (qLower.includes('cycle') || qLower.includes('projection') || qLower.includes('table') || explicitBlockInPdf || lastMentionedFarmable)) {
+          try {
+            syncCalculatorToCycleData(activeContext);
+            generateCycleSheetPDF(activeContext, questionText);
+            appendAiMessage(
+              'assistant',
+              '📄 Generated "Vaun-Cycle-' + activeContext.item.id + '-' + activeContext.numCycles + 'cycles.pdf" for ' + activeContext.item.name + ' (' + activeContext.numCycles + ' cycles)!'
+            );
+            return;
+          } catch (cyclePdfErr) {}
+        }
+
+        var targetAnswer = String(answerText || lastBotAnswerText || '').trim();
+        var targetQuestion = String(questionText || lastBotQuestionText || '').trim();
+
+        if (!targetAnswer) {
+          appendAiMessage('assistant', 'Ask me a farming question first, then say "generate pdf" to save that answer as a PDF.');
+          return;
+        }
+
+        try {
+          var scale = 2;
+          var pageW = 792;
+          var marginX = 36;
+          var contentW = pageW - marginX * 2;
+          var lineH = 20;
+
+          var measureCanvas = document.createElement('canvas');
+          var mCtx = measureCanvas.getContext('2d');
+          mCtx.font = 'bold 14px sans-serif';
+
+          function wrapParagraph(paragraph, maxWidth) {
+            var words = String(paragraph || '').split(/\s+/).filter(Boolean);
+            if (!words.length) return [''];
+            var out = [];
+            var current = words[0];
+            for (var i = 1; i < words.length; i++) {
+              var testLine = current + ' ' + words[i];
+              if (mCtx.measureText(testLine).width <= maxWidth) {
+                current = testLine;
+              } else {
+                out.push(current);
+                current = words[i];
+              }
+            }
+            out.push(current);
+            return out;
+          }
+
+          var wrappedLines = [];
+          if (targetQuestion) {
+            var qLines = wrapParagraph('Question: ' + targetQuestion, contentW - 24);
+            for (var ql = 0; ql < qLines.length; ql++) {
+              wrappedLines.push({ text: qLines[ql], kind: 'question' });
+            }
+            wrappedLines.push({ text: '', kind: 'spacer' });
+          }
+
+          var rawParagraphs = targetAnswer.split('\n');
+          for (var p = 0; p < rawParagraphs.length; p++) {
+            var para = rawParagraphs[p];
+            if (para.trim() === '') {
+              wrappedLines.push({ text: '', kind: 'spacer' });
+              continue;
+            }
+            var subLines = wrapParagraph(para, contentW - 24);
+            for (var s = 0; s < subLines.length; s++) {
+              wrappedLines.push({
+                text: subLines[s],
+                kind: s === 0 && !para.trim().startsWith('•') ? 'heading' : 'body'
+              });
+            }
+          }
+
+          var headerH = 92;
+          var bodyTop = headerH + 22;
+          var bodyBoxH = Math.max(160, wrappedLines.length * lineH + 32);
+          var footerH = 44;
+          var pageH = Math.max(612, bodyTop + bodyBoxH + footerH);
+
+          var canvas = document.createElement('canvas');
+          canvas.width = pageW * scale;
+          canvas.height = pageH * scale;
+          var ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          ctx.fillStyle = '#f8fbff';
+          ctx.fillRect(0, 0, pageW, pageH);
+
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(marginX, 20, contentW, 44);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText("VAUN'S FARMING CALCULATOR — CHATBOT ANSWER", marginX + 14, 42);
+
+          ctx.fillStyle = '#dbeafe';
+          ctx.fillRect(marginX, 68, contentW, 24);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('Exported from Vaun ChatBot • ' + new Date().toLocaleString(), marginX + 14, 80);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(marginX, bodyTop, contentW, bodyBoxH);
+          ctx.strokeStyle = '#93c5fd';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(marginX, bodyTop, contentW, bodyBoxH);
+
+          var curY = bodyTop + 20;
+          for (var i = 0; i < wrappedLines.length; i++) {
+            var itemLine = wrappedLines[i];
+            if (itemLine.kind === 'spacer') {
+              curY += lineH * 0.55;
+              continue;
+            }
+            if (itemLine.kind === 'question') {
+              ctx.fillStyle = '#1d4ed8';
+              ctx.font = 'bold 14px sans-serif';
+            } else if (itemLine.kind === 'heading') {
+              ctx.fillStyle = '#0f172a';
+              ctx.font = 'bold 15px sans-serif';
+            } else {
+              ctx.fillStyle = '#1e293b';
+              ctx.font = '14px sans-serif';
+            }
+            ctx.fillText(itemLine.text, marginX + 12, curY);
+            curY += lineH;
+          }
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px sans-serif';
+          ctx.fillText("Generated by Vaun's Farming Calculator & Vaun ChatBot.", marginX, pageH - 18);
+
+          var jpgDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          var base64Jpg = jpgDataUrl.split(',')[1];
+          var binaryStr = atob(base64Jpg);
+          var jpgBytes = new Uint8Array(binaryStr.length);
+          for (var b = 0; b < binaryStr.length; b++) {
+            jpgBytes[b] = binaryStr.charCodeAt(b);
+          }
+
+          var pdfPageW = 792;
+          var pdfPageH = 612;
+          var margin = 24;
+          var maxW = pdfPageW - margin * 2;
+          var maxH = pdfPageH - margin * 2;
+          var ratio = Math.min(maxW / pageW, maxH / pageH);
+          var drawW = (pageW * ratio).toFixed(2);
+          var drawH = (pageH * ratio).toFixed(2);
+          var drawX = ((pdfPageW - Number(drawW)) / 2).toFixed(2);
+          var drawY = (pdfPageH - margin - Number(drawH)).toFixed(2);
+
+          var contentStream = 'q ' + drawW + ' 0 0 ' + drawH + ' ' + drawX + ' ' + drawY + ' cm /Im1 Do Q\n';
+
+          var encoder = new TextEncoder();
+          var chunks = [];
+          var offsets = [0];
+          var totalLen = 0;
+
+          function pushString(str) {
+            var arr = encoder.encode(str);
+            chunks.push(arr);
+            totalLen += arr.length;
+          }
+
+          function pushBytes(arr) {
+            chunks.push(arr);
+            totalLen += arr.length;
+          }
+
+          function startObj(id) {
+            offsets.push(totalLen);
+            pushString(id + ' 0 obj\n');
+          }
+
+          function endObj() {
+            pushString('endobj\n');
+          }
+
+          pushString('%PDF-1.4\n');
+
+          startObj(1);
+          pushString('<< /Type /Catalog /Pages 2 0 R >>\n');
+          endObj();
+
+          startObj(2);
+          pushString('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\n');
+          endObj();
+
+          startObj(3);
+          pushString('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfPageW + ' ' + pdfPageH + '] /Contents 4 0 R /Resources << /XObject << /Im1 5 0 R >> >> >>\n');
+          endObj();
+
+          startObj(4);
+          pushString('<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + 'endstream\n');
+          endObj();
+
+          startObj(5);
+          pushString('<< /Type /XObject /Subtype /Image /Width ' + (pageW * scale) + ' /Height ' + (pageH * scale) + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpgBytes.length + ' >>\nstream\n');
+          pushBytes(jpgBytes);
+          pushString('\nendstream\n');
+          endObj();
+
+          var xrefStart = totalLen;
+          pushString('xref\n0 ' + offsets.length + '\n');
+          pushString('0000000000 65535 f \n');
+          for (var o = 1; o < offsets.length; o++) {
+            var offPad = ('0000000000' + offsets[o]).slice(-10);
+            pushString(offPad + ' 00000 n \n');
+          }
+          pushString('trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF');
+
+          var blob = new Blob(chunks, { type: 'application/pdf' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = 'Vaun-ChatBot-Answer.pdf';
+          link.rel = 'noopener noreferrer';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 2000);
+
+          appendAiMessage('assistant', '📄 Generated "Vaun-ChatBot-Answer.pdf" with my latest answer!');
+        } catch (e) {
+          appendAiMessage('assistant', 'Could not generate the PDF file in this browser.');
+        }
+      };
+
+      function generateLocalFarmingAnswer(userPrompt) {
+        var rawPrompt = String(userPrompt || '').trim();
+        var q = rawPrompt.toLowerCase();
+
+        if (/^(?:hi+|hey+|hello+|yo+|sup|hola|good\s*(?:morning|afternoon|evening|night))\b[!.?]*$/i.test(q)) {
+          return (
+            "👋 Hey there! I’m Vaun ChatBot.\n" +
+            "I’m doing great—ready to help with blocks, coins, XP, fragments, and skills!"
+          );
+        }
+
+        if (/\b(?:how\s*(?:are|r)\s*(?:u|you)|how'?s\s*it\s*going|what'?s\s*up|wyd|how\s*you\s*doing)\b/i.test(q)) {
+          return (
+            "⚡ Doing awesome! Farming numbers are online and ready.\n" +
+            "Ask me about target XP, target coins, fragments per cycle, or block stats!"
+          );
+        }
+
+        // Shop & Gridmere buy commands
+        if (
+          q.includes('buyscifi') ||
+          q.includes('buycyber') ||
+          q.includes('buyfarmable') ||
+          (q.includes('command') && q.includes('buy')) ||
+          (q.includes('where') && (q.includes('buy') || q.includes('get') || q.includes('shop') || q.includes('purchase') || q.includes('obtain'))) ||
+          (q.includes('how do i buy') || q.includes('how to buy'))
+        ) {
+          var buyLines = ["🛒 Gridmere Buy Commands"];
+          if (q.includes('scifi') || q.includes('sci-fi') || (!q.includes('cyber') && !q.includes('farmable'))) {
+            buyLines.push("• Sci-fi items & blocks: BUYSCIFI");
+          }
+          if (q.includes('cyber') || (!q.includes('scifi') && !q.includes('sci-fi') && !q.includes('farmable'))) {
+            buyLines.push("• Cyberpunk items & blocks: BUYCYBER");
+          }
+          if (q.includes('farmable') || (!q.includes('scifi') && !q.includes('sci-fi') && !q.includes('cyber'))) {
+            buyLines.push("• Farmable blocks & items: BUYFARMABLE");
+          }
+          return buyLines.join('\n');
+        }
+
+        // PDF & multi-cycle export questions
+        if (q.includes('pdf') || (q.includes('export') && q.includes('table'))) {
+          if (q.includes('table') || q.includes('multi-cycle') || q.includes('multi cycle')) {
+            return (
+              "📄 Multi-Cycle Table PDF Export\n\n" +
+              "• Click the \"Generate PDF\" button in the Multi-Cycle Replanting Projection panel to download the projection sheet.\n" +
+              "• You can also ask me for a cycle (e.g., \"10 cycles with 5000 frags\") and then type \"generate pdf\"."
+            );
+          }
+          return (
+            "📄 Chat Answer PDF Export\n\n" +
+            "• Ask any farming or cycle question first, then type \"generate pdf\" to download the PDF.\n" +
+            "• Example: \"Show 10 cycles for scifi bg with 2000 frags\" → then \"generate pdf\"."
+          );
+        }
+
+        var isDirectCycleQuery = /\b(?:cycles?|cycle\s*#?\s*\d+|replanting|projection)\b/i.test(q);
+        if (isDirectCycleQuery && !/(?:gain|get|make|earn|reach)\s+[\d,.]+\s*[kmb]?\s*(?:frags?|fragments?)\s*(?:per|a|each|every)\s*cycle/i.test(q)) {
+          var cycOpts = extractCycleOptionsFromPrompt(rawPrompt);
+          var detectedCycleBlock = detectFarmableFromText(rawPrompt);
+          if (detectedCycleBlock) {
+            lastMentionedFarmable = detectedCycleBlock;
+          }
+          var cData = buildCycleProjectionData(cycOpts);
+          syncCalculatorToCycleData(cData);
+          lastCyclePdfContext = cData;
+
+          if (cData.focusedRow) {
+            var fr = cData.focusedRow;
+            var fSign = fr.netGain >= 0 ? '+' : '';
+            return (
+              "🔄 Cycle " + fr.cycle + " Breakdown — " + cData.item.name + "\n" +
+              "Base Start: " + fmtInt(cData.baseStartFrags) + " Frags (" + cData.numCycles + "-Cycle Sheet Ready)\n\n" +
+              "• Start Frags: " + fmtDec(fr.startFrags) + "\n" +
+              "• Trees Planted: " + fmtInt(fr.trees) + "\n" +
+              "• Blocks Grown: " + fmtInt(fr.blocks) + "\n" +
+              "• Coins Earned: ~" + fmtInt(fr.coins) + "\n" +
+              "• Harvest / Break XP: " + fmtInt(fr.harvestXp) + " / " + fmtInt(fr.breakXp) + "\n" +
+              "• Total XP: " + fmtInt(fr.totalXp) + "\n" +
+              "• Ending Frags: ~" + fmtDec(fr.endingFrags) + " (" + fSign + fmtDec(fr.netGain) + " net)\n\n" +
+              "Type \"generate pdf\" to download this " + cData.numCycles + "-cycle PDF sheet."
+            );
+          }
+
+          var tSign = cData.totalNetGain >= 0 ? '+' : '';
+          return (
+            "📈 " + cData.numCycles + "-Cycle Projection — " + cData.item.name + "\n" +
+            "Starting Fragments: " + fmtInt(cData.baseStartFrags) + " (Synced to Calculator)\n\n" +
+            "• Total Trees: " + fmtInt(cData.totTrees) + "\n" +
+            "• Total Blocks Grown: " + fmtInt(cData.totBlocks) + "\n" +
+            "• Total Coins: ~" + fmtInt(cData.totCoins) + "\n" +
+            "• Total XP: ~" + fmtInt(cData.totAllXp) + "\n" +
+            "• Final Ending Frags: ~" + fmtDec(cData.lastEndFrags) + " (" + tSign + fmtDec(cData.totalNetGain) + " net)\n\n" +
+            "Type \"generate pdf\" to download this " + cData.numCycles + "-cycle PDF now."
+          );
+        }
+
+        var matchedItem = detectFarmableFromText(q);
+        if (matchedItem && pendingBlockQuestion) {
+          var combinedPrompt = pendingBlockQuestion + ' ' + rawPrompt;
+          pendingBlockQuestion = '';
+          q = combinedPrompt.toLowerCase();
+          matchedItem = detectFarmableFromText(q) || matchedItem;
+        } else if (matchedItem) {
+          pendingBlockQuestion = '';
+        }
+        if (matchedItem) {
+          lastMentionedFarmable = matchedItem;
+        }
+
+        var stats = getStatsForFarmable(matchedItem || lastMentionedFarmable || FARMABLES.cyber_chair);
+        var item = stats.item;
+        var avgCoinsPerBlock = stats.effectiveAvgCoinsPerBlock > 0 ? stats.effectiveAvgCoinsPerBlock : item.avgCoins;
+
+        var isSkillOrCraftQuestion =
+          q.includes('skill') ||
+          q.includes('combo') ||
+          q.includes('apprentice') ||
+          q.includes('experienced') ||
+          q.includes('blooming') ||
+          q.includes('economically sustainable') ||
+          q.includes('econ. sustainable') ||
+          q.includes('eco 1') ||
+          q.includes('eco 2') ||
+          q.includes('wealthy puncher') ||
+          q.includes('puncher') ||
+          q.includes('hidden riches') ||
+          q.includes('riches') ||
+          q.includes('efficient craftsmanship') ||
+          q.includes('craftsmanship') ||
+          q.includes('select all') ||
+          q.includes('all skills');
+
+        var isGeneralMechanicQuestion =
+          q.includes('help') ||
+          q.includes('what can you do') ||
+          q.includes('questions') ||
+          q.includes('compare') ||
+          q.includes('all block') ||
+          q.includes('which block is best') ||
+          q.includes('best block') ||
+          q.includes('highest average coins') ||
+          q.includes('lowest coins') ||
+          q.includes('fastest block') ||
+          q.includes('growth ratio') ||
+          q.includes('grow per tree') ||
+          q.includes('blocks grow') ||
+          q.includes('fragment drop rate') ||
+          q.includes('frag drop rate') ||
+          q.includes('full farm') ||
+          q.includes('leftover') ||
+          q.includes('gain or lose') ||
+          q.includes('grow or shrink') ||
+          q.includes('how many cycles');
+
+        if (!matchedItem && !isSkillOrCraftQuestion && !isGeneralMechanicQuestion) {
+          pendingBlockQuestion = rawPrompt;
+          lastReplyWasUnavailable = true;
+          return (
+            "❓ Which Block Do You Mean?\n" +
+            "Try including a block name like:\n" +
+            "• \"scifi bg\"\n" +
+            "• \"scifi ent\"\n" +
+            "• \"cyber chair\"\n" +
+            "• \"sunset\"\n\n" +
+            "Example:\n" +
+            "\"How many scifi bg do I need to farm to gain 100k XP?\""
+          );
+        }
+
+        lastReplyWasUnavailable = false;
+
+        // Help / list of supported questions
+        if (q.includes('help') || q.includes('what can you do') || q.includes('questions')) {
+          return (
+            "🤖 What I Can Answer\n" +
+            "Works for any block (scifi bg, scifi ent, cyber chair, sunset):\n\n" +
+            "• Target XP: Blocks, trees, or fragments needed (e.g. \"how many scifi bg to farm for 100k XP\")\n" +
+            "• Target Coins & Ranges: Blocks, fragments, or min–max coin ranges\n" +
+            "• Multi-Cycle Replanting: 1-cycle, 5-cycle, 10-cycle & 20-cycle projections, leftovers & full farms\n" +
+            "• Item Stats: Rarity, craft time (with Efficient Craftsmanship), growth ratio & drop rates\n" +
+            "• Skills & Combos: Wealthy Puncher, Hidden Riches, Econ. Sustainable, Blooming Business & Crafter skills\n" +
+            "• Commands & PDF: BUYSCIFI, BUYCYBER, BUYFARMABLE & \"generate pdf\""
+          );
+        }
+
+        // Highest / lowest coins or fastest XP block questions
+        if (q.includes('highest average coins') || q.includes('best for coins') || q.includes('which block is best for coins')) {
+          return (
+            "🪙 Best Block for Coins\n\n" +
+            "• Cyberpunk Chair gives the highest average at 14.4 coins/block (16–16 coin drop range).\n" +
+            "• Sci-fi Entrance II is close behind at 14.0 avg coins/block (14–16 coin drop range).\n" +
+            "• Active skills (Wealthy Puncher I–III, Hidden Riches I/II/IV, Econ. Sustainable I/II) boost this even higher."
+          );
+        }
+
+        if (q.includes('lowest coins')) {
+          return (
+            "🪙 Lowest Coin Drop Block\n\n" +
+            "• Sunset Wallpaper has the lowest average at 4.5 coins/block and the lowest coin drop range (8–12 coins)."
+          );
+        }
+
+        if (q.includes('fastest block') && (q.includes('xp') || q.includes('farm'))) {
+          return (
+            "⚡ Break & Harvest XP Speed\n\n" +
+            "• Highest XP per break/harvest: Cyberpunk Chair (29 XP), Sci-fi Entrance II (28 XP), Sci-fi Background II (23 XP), Sunset Wallpaper (9 XP).\n" +
+            "• Shortest craft time for self-crafting: Sunset Wallpaper (5h 22m)."
+          );
+        }
+
+        // Compare all blocks
+        if (q.includes('compare') || q.includes('all block') || q.includes('which block is best') || q.includes('best block')) {
+          var keys = Object.keys(FARMABLES);
+          var lines = [
+            "📊 Block Comparison",
+            "Active Skills Applied:",
+            ""
+          ];
+          for (var i = 0; i < keys.length; i++) {
+            var bItem = FARMABLES[keys[i]];
+            var bStats = getStatsForFarmable(bItem);
+            lines.push(
+              "• " + bItem.name + " (Rarity " + bItem.rarity + ")\n" +
+              "  Avg Coins: " + fmtDec(bStats.effectiveAvgCoinsPerBlock) + "/block (" + bItem.coinMin + "–" + bItem.coinMax + ")  |  " +
+              "Break XP: " + fmtDec(bStats.breakXpPerBlock) + "/block  |  " +
+              "Craft: " + getEffectiveCraftTimeText(bItem)
+            );
+          }
+          return lines.join('\n');
+        }
+
+        // Skill mechanics & combos
+        if (isSkillOrCraftQuestion) {
+          if (q.includes('apprentice crafter') && (q.includes('only harvest') || q.includes('break xp') || q.includes('boost'))) {
+            return (
+              "📘 Apprentice Crafter XP Rule\n\n" +
+              "• Boosts harvest XP only (+15% when harvesting trees).\n" +
+              "• Does not increase break XP."
+            );
+          }
+
+          if (q.includes('experienced crafter') && q.includes('stack')) {
+            return (
+              "📘 Crafter Skill Stacking\n\n" +
+              "• Yes! Apprentice Crafter (+15%) + Experienced Crafter (+10%) stack additively for +25% harvest XP."
+            );
+          }
+
+          if (q.includes('wealthy puncher') && (q.includes('together') || q.includes('chance') || q.includes('base') || q.includes('unlock') || q.includes('what does'))) {
+            return (
+              "🥊 Wealthy Puncher Mechanics\n\n" +
+              "• Wealthy Puncher I: Unlocks a 25% base chance on block breaks for +2 bonus coins (scales with Hidden Riches).\n" +
+              "• Wealthy Puncher II: +10% bonus coin chance.\n" +
+              "• Wealthy Puncher III: +10% bonus coin chance.\n" +
+              "• Total with I + II + III: 45% bonus coin chance."
+            );
+          }
+
+          if (q.includes('blooming business') || q.includes('extra blocks') || q.includes('more item')) {
+            return (
+              "🌻 Blooming Business\n\n" +
+              "• Harvesting a tree/table grants +1 additional block/item (9 → 10 blocks per tree)."
+            );
+          }
+
+          if (q.includes('economically sustainable') || q.includes('econ. sustainable') || q.includes('eco 1') || q.includes('eco 2') || q.includes('rarity 60') || q.includes('rarity 40') || q.includes('qualify')) {
+            var targetEcoItem = matchedItem || item;
+            var qualEco1 = targetEcoItem.rarity >= 60 ? 'Yes (Rarity ' + targetEcoItem.rarity + ' ≥ 60)' : 'No (Rarity ' + targetEcoItem.rarity + ' < 60)';
+            var qualEco2 = targetEcoItem.rarity >= 40 ? 'Yes (Rarity ' + targetEcoItem.rarity + ' ≥ 40)' : 'No (Rarity ' + targetEcoItem.rarity + ' < 40)';
+            return (
+              "🪙 Economically Sustainable Skills\n\n" +
+              "• Econ. Sustainable I (Rarity 60+): +1 coin per tree harvested on Cyberpunk Chair (143), Sci-fi Entrance II (139) & Sci-fi Background II (110). Sunset Wallpaper (43) does not qualify.\n" +
+              "• Econ. Sustainable II (Rarity 40+): +1 coin per tree harvested on all four blocks (including Sunset Wallpaper at rarity 43).\n" +
+              "• " + targetEcoItem.name + ": Eco I = " + qualEco1 + " | Eco II = " + qualEco2
+            );
+          }
+
+          if (q.includes('hidden riches') || q.includes('riches')) {
+            return (
+              "💎 Hidden Riches Bonus Coins\n\n" +
+              "• Hidden Riches I: +5 bonus coins\n" +
+              "• Hidden Riches II: +3 bonus coins\n" +
+              "• Hidden Riches IV: +2 bonus coins\n" +
+              "• Combined I + II + IV: +10 bonus coins (+12 total with Wealthy Puncher I's +2 base)."
+            );
+          }
+
+          if (q.includes('efficient craftsmanship') || q.includes('craftsmanship') || q.includes('speed up crafting')) {
+            var baseMins = parseCraftMinutes(item.craftTime);
+            var bothSpeed = (state.skills.craft1 ? 0.05 : 0) + (state.skills.craft2 ? 0.05 : 0);
+            var previewSpeed = bothSpeed > 0 ? bothSpeed : 0.10;
+            return (
+              "⏱️ Efficient Craftsmanship\n\n" +
+              "• Efficient Craftsmanship I: -5% craft time\n" +
+              "• Efficient Craftsmanship II: -5% craft time\n" +
+              "• Both combined: -10% craft time (0.90x duration).\n" +
+              "• " + item.name + " (" + item.craftTime + ") at -10%: ~" + formatCraftMinutes(baseMins * 0.90) + " (currently " + getEffectiveCraftTimeText(item) + ")."
+            );
+          }
+
+          if (q.includes('select all') || q.includes('all skills')) {
+            return (
+              "🌟 Selecting All Skills\n\n" +
+              "• Activates +25% harvest XP, +1 block/tree (Blooming Business), 45% bonus coin proc chance (Wealthy Puncher I–III), +12 bonus coins per proc (Puncher I + Hidden Riches I/II/IV), and qualifying Econ. Sustainable tree coins."
+            );
+          }
+
+          if (q.includes('1-cycle and 10-cycle') || q.includes('affect 1-cycle') || q.includes('affect 10-cycle')) {
+            return (
+              "📈 How Skills Affect Projections\n\n" +
+              "• Active skills boost blocks grown, harvest XP, coins, and extra fragment drops in Cycle 1, then compound across every subsequent cycle in 5-, 10-, and 20-cycle projections."
+            );
+          }
+
+          return (
+            "🛠️ Best Skill Combos — " + item.name + "\n\n" +
+            "• Best for Coins: Wealthy Puncher I–III + Hidden Riches I, II, IV + Blooming Business" + (item.rarity >= 40 ? " + Econ. Sustainable" + (item.rarity >= 60 ? " I & II" : " II") : "") + "\n" +
+            "• Best for XP: Apprentice Crafter (+15%) + Experienced Crafter (+10%) + Blooming Business (+1 block/tree for more break XP)\n" +
+            "• Fast Breaking for Coins: Wealthy Puncher I–III + Hidden Riches I/II/IV + Blooming Business"
+          );
+        }
+
+        // General fragment / cycle / farm mechanics without a specific block named
+        if (!matchedItem && isGeneralMechanicQuestion) {
+          if (q.includes('full farm')) {
+            return (
+              "🌾 Full Farm Reference\n\n" +
+              "• Full Farm Preset: 5,369 trees = 10,738 fragments (2 frags/tree) → 48,321 blocks (at 9 blocks/tree)."
+            );
+          }
+          if (q.includes('leftover')) {
+            return (
+              "🧩 Leftover Fragments\n\n" +
+              "• Each tree requires 2 fragments. Any odd leftover fragment (e.g. 1 frag from 5 starting frags) stays in your fragment count at the end of the cycle and combines with newly dropped fragments in the next cycle."
+            );
+          }
+          if (q.includes('gain or lose') || q.includes('grow or shrink') || q.includes('how many cycles')) {
+            return (
+              "🔄 Multi-Cycle Fragment Growth\n\n" +
+              "• Base rate: 2 fragments → 9 blocks → 9 × 0.29 = 2.61 dropped frags on average (+30.5% net gain per cycle, 1.305x multiplier).\n" +
+              "• With Blooming Business (10 blocks/tree): 10 × 0.29 = 2.90 frags per 2 frags (+45% per cycle).\n" +
+              "• Your fragment stack grows on average every cycle across 5, 10, and 20 cycles."
+            );
+          }
+          if (q.includes('growth ratio') || q.includes('grow per tree') || q.includes('blocks grow')) {
+            return (
+              "🌱 Growth Ratio\n\n" +
+              "• Base ratio: 2 Fragments → 9 Blocks per tree (10 blocks per tree when Blooming Business is active)."
+            );
+          }
+          if (q.includes('fragment drop rate') || q.includes('frag drop rate')) {
+            return (
+              "🎲 Fragment Drop Rate\n\n" +
+              "• All farmable blocks have a 29% (0.29) fragment drop chance per block broken."
+            );
+          }
+        }
+
+        // Multi-cycle projections with explicit cycle count & starting fragments/blocks (e.g., "across 20 cycles with 5,000 starting fragments" or "across 5 cycles with 10,738 fragments")
+        var multiCycleMatch = q.match(/(?:across|over|for|in)\s+(\d+)\s*cycles?.*?(?:with\s+)?([\d,.]+\s*[kmb]?)\s*(?:starting\s*)?(frags?|fragments?|blocks?)/i) ||
+                              q.match(/([\d,.]+\s*[kmb]?)\s*(?:starting\s*)?(frags?|fragments?|blocks?).*?(?:across|over|for|in)\s+(\d+)\s*cycles?/i);
+        if (multiCycleMatch) {
+          var cycNumRaw = q.indexOf('cycle') < q.indexOf('frag') && !/^\d/.test(q) ? multiCycleMatch[1] : (multiCycleMatch[2] && /cycle/i.test(multiCycleMatch[0].slice(multiCycleMatch[0].indexOf(multiCycleMatch[1]))) ? multiCycleMatch[1] : multiCycleMatch[2]);
+          var amtRaw = cycNumRaw === multiCycleMatch[1] ? multiCycleMatch[2] : multiCycleMatch[1];
+          var numCycles = sanitizeCycleCount(cycNumRaw);
+          var startAmt = parseTargetNumber(amtRaw);
+          var isBlockStart = /blocks?/i.test(multiCycleMatch[0]);
+
+          if (Number.isFinite(numCycles) && numCycles > 0 && Number.isFinite(startAmt) && startAmt > 0) {
+            var curFrags = isBlockStart ? (startAmt / stats.blocksPerTree) * item.fragsPerTree : startAmt;
+            var sumB = 0;
+            var sumC = 0;
+            var sumX = 0;
+            var endF = curFrags;
+            for (var mc = 1; mc <= numCycles; mc++) {
+              var mRes = (mc === 1 && isBlockStart) ? computeBlockBreakCycle(startAmt, stats) : computeCycle(curFrags, stats);
+              sumB += mRes.blocks;
+              sumC += mRes.coins;
+              sumX += mRes.totalXp;
+              endF = mRes.endingFrags;
+              curFrags = mRes.endingFrags;
+            }
+            var netF = endF - (isBlockStart ? (startAmt / stats.blocksPerTree) * item.fragsPerTree : startAmt);
+            return (
+              "📈 " + numCycles + "-Cycle Projection — " + item.name + "\n" +
+              "Starting: " + fmtInt(startAmt) + (isBlockStart ? " blocks" : " fragments") + "\n\n" +
+              "• Total Blocks Grown: ~" + fmtInt(sumB) + "\n" +
+              "• Total Coins Earned: ~" + fmtInt(sumC) + "\n" +
+              "• Total XP Gained: ~" + fmtInt(sumX) + "\n" +
+              "• Ending Fragments: ~" + fmtDec(endF) + " (" + (netF >= 0 ? '+' : '') + fmtDec(netF) + " net)"
+            );
+          }
+        }
+
+        // Min–max coin range questions for a block count (e.g., "minimum and maximum coin range for breaking 1,000 sunset blocks")
+        var coinRangeMatch = q.match(/(?:min(?:imum)?|max(?:imum)?|range).*?(?:breaking|from|for)?\s*([\d,.]+\s*[kmb]?)\s*(?:blocks?|scifi\s*bg|scifi\s*ent|cyber\s*chair|sunset|wallpaper|chair|entrance|background|scifi)/i);
+        if (coinRangeMatch && q.includes('coin')) {
+          var rangeBlocks = parseTargetNumber(coinRangeMatch[1]);
+          if (Number.isFinite(rangeBlocks) && rangeBlocks > 0) {
+            var minRangeCoins = rangeBlocks * item.coinMin;
+            var maxRangeCoins = rangeBlocks * item.coinMax;
+            var avgRangeCoins = rangeBlocks * avgCoinsPerBlock;
+            return (
+              "🪙 Coin Drop Range — " + fmtInt(rangeBlocks) + " " + item.name + " Blocks\n\n" +
+              "• Drop Rate per Break: " + item.coinMin + "–" + item.coinMax + " coins\n" +
+              "• Minimum Range: " + fmtInt(minRangeCoins) + " coins\n" +
+              "• Maximum Range: " + fmtInt(maxRangeCoins) + " coins\n" +
+              "• Average Estimate: ~" + fmtInt(avgRangeCoins) + " coins (" + fmtDec(avgCoinsPerBlock) + "/block)"
+            );
+          }
+        }
+
+        // Harvest XP questions (e.g., "how much harvest XP do I get from 500 trees" or "how many trees do I need to harvest for 50k harvest XP")
+        var harvestTargetMatch = q.match(/(?:harvest|plant).*?(?:for|to\s*(?:get|gain|reach))\s+([\d,.]+\s*[kmb]?)\s*(?:harvest\s*)?(?:xp|exp)/i);
+        if (harvestTargetMatch) {
+          var targetHarvestXp = parseTargetNumber(harvestTargetMatch[1]);
+          if (Number.isFinite(targetHarvestXp) && targetHarvestXp > 0 && stats.harvestXpPerTree > 0) {
+            var treesForHarvest = Math.ceil(targetHarvestXp / stats.harvestXpPerTree);
+            var fragsForHarvest = treesForHarvest * item.fragsPerTree;
+            return (
+              "🌳 Harvest XP Target — ~" + fmtInt(targetHarvestXp) + " XP\n" +
+              "Block: " + item.name + " (" + fmtDec(stats.harvestXpPerTree) + " harvest XP/tree)\n\n" +
+              "• Trees to Harvest: " + fmtInt(treesForHarvest) + "\n" +
+              "• Fragments Needed: " + fmtInt(fragsForHarvest) + " (" + item.fragsPerTree + " frags/tree)"
+            );
+          }
+        }
+
+        var harvestFromTreesMatch = q.match(/harvest\s*(?:xp|exp).*?(?:from|for)\s+([\d,.]+\s*[kmb]?)\s*trees?/i) ||
+                                     q.match(/(?:from|with)\s+([\d,.]+\s*[kmb]?)\s*trees?.*?(?:harvest\s*(?:xp|exp))/i);
+        if (harvestFromTreesMatch) {
+          var hTrees = parseTargetNumber(harvestFromTreesMatch[1]);
+          if (Number.isFinite(hTrees) && hTrees > 0) {
+            var hXp = hTrees * stats.harvestXpPerTree;
+            var baseHXp = hTrees * item.xpPerAction;
+            var bonusHXp = Math.max(0, hXp - baseHXp);
+            return (
+              "🌳 Harvest XP — " + fmtInt(hTrees) + " " + item.name + " Trees\n\n" +
+              "• Harvest XP: " + fmtInt(hXp) + " XP (" + fmtDec(stats.harvestXpPerTree) + " XP/tree)\n" +
+              (bonusHXp > 0 ? "• Bonus Harvest XP from Skills: +" + fmtInt(bonusHXp) + " XP\n" : "") +
+              "• Blocks Grown: " + fmtInt(hTrees * stats.blocksPerTree)
+            );
+          }
+        }
+
+        // 0a. "How many frags or blocks do I need so that I can get X fragments per cycle?"
+        var fragTargetCycleMatch =
+          q.match(/(?:get|gain|make|earn|reach|yield|produce)\s+([\d,.]+\s*[kmb]?)\s*(?:frags?|fragments?)(?:\s*(?:per|a|each|every)\s*cycle)?/i) ||
+          q.match(/(?:for|to)\s+([\d,.]+\s*[kmb]?)\s*(?:frags?|fragments?)\s*(?:per|a|each|every)\s*cycle/i);
+        if (fragTargetCycleMatch && (q.includes('need') || q.includes('how many') || q.includes('cycle'))) {
+          var targetFragsOut = parseTargetNumber(fragTargetCycleMatch[1]);
+          if (Number.isFinite(targetFragsOut) && targetFragsOut > 0 && item.fragDropRate > 0) {
+            var blocksNeededForFrags = Math.ceil(targetFragsOut / item.fragDropRate);
+            var treesNeededForFrags = Math.ceil(blocksNeededForFrags / stats.blocksPerTree);
+            var startFragsNeeded = treesNeededForFrags * item.fragsPerTree;
+            var actualBlocksFromStart = treesNeededForFrags * stats.blocksPerTree;
+            var expectedEndFrags = actualBlocksFromStart * item.fragDropRate;
+            var netFragGain = expectedEndFrags - startFragsNeeded;
+
+            var blockLabelNote = matchedItem
+              ? item.name
+              : item.name + ' (default block)';
+
+            if (q.includes('every cycle') && !q.includes('block')) {
+              return (
+                "🌱 Target: ~" + fmtInt(targetFragsOut) + " Frags / Cycle\n" +
+                "Block: " + blockLabelNote + "\n\n" +
+                "• Minimum Starting Frags: " + fmtInt(startFragsNeeded) + " (" + fmtInt(treesNeededForFrags) + " trees)\n" +
+                "• Blocks Grown / Cycle: " + fmtInt(actualBlocksFromStart) + "\n" +
+                "• Expected Ending Frags: ~" + fmtDec(expectedEndFrags) + " (" + (netFragGain >= 0 ? '+' : '') + fmtDec(netFragGain) + " net/cycle)"
+              );
+            }
+
+            return (
+              "🌱 Target: ~" + fmtInt(targetFragsOut) + " Frags / Cycle\n" +
+              "Block: " + blockLabelNote + "\n\n" +
+              "• Minimum Starting Frags: " + fmtInt(startFragsNeeded) + " (" + fmtInt(treesNeededForFrags) + " trees)\n" +
+              "• Or Direct Blocks: ~" + fmtInt(blocksNeededForFrags) + " blocks\n" +
+              "• Expected Ending Frags: ~" + fmtDec(expectedEndFrags) + " (" + (netFragGain >= 0 ? '+' : '') + fmtDec(netFragGain) + " net/cycle)"
+            );
+          }
+        }
+
+        // 0b. "How many <farmable block> do I need to farm/break to gain X XP?"
+        var xpTargetMatch =
+          q.match(/(?:gain|get|make|earn|reach)\s+([\d,.]+\s*[kmb]?)\s*(?:xp|exp)/i) ||
+          q.match(/(?:need|for)\s+([\d,.]+\s*[kmb]?)\s*(?:xp|exp)/i);
+        if (xpTargetMatch && (q.includes('farm') || q.includes('block') || q.includes('break') || q.includes('frag') || q.includes('tree') || q.includes('need') || q.includes('how many'))) {
+          var targetXp = parseTargetNumber(xpTargetMatch[1]);
+          if (Number.isFinite(targetXp) && targetXp > 0 && stats.breakXpPerBlock > 0) {
+            var blocksForXp = Math.ceil(targetXp / stats.breakXpPerBlock);
+            var fragsForXp = Math.ceil((blocksForXp / stats.blocksPerTree) * item.fragsPerTree);
+            var treesForXp = blocksForXp / stats.blocksPerTree;
+            var estCoinsForXp = blocksForXp * avgCoinsPerBlock;
+            return (
+              "⚡ Target: ~" + fmtInt(targetXp) + " XP\n" +
+              "Block: " + item.name + " (" + fmtDec(stats.breakXpPerBlock) + " break XP/block)\n\n" +
+              "• Blocks Needed: ~" + fmtInt(blocksForXp) + "\n" +
+              "• Approx. Fragments: ~" + fmtInt(fragsForXp) + " (~" + fmtDec(treesForXp) + " trees)\n" +
+              "• Estimated Coins: ~" + fmtInt(estCoinsForXp)
+            );
+          }
+        }
+
+        // 1. "How many blocks do I need to break to gain X amount of coins?"
+        var coinMatch = q.match(/(?:blocks|break|scifi\s*bg|sci-fi\s*bg|scifi\s*background|sci-fi\s*background|scifi\s*ent|sci-fi\s*ent|scifi\s*entrance|sci-fi\s*entrance|cyber\s*chair|cyberpunk\s*chair|chair|sunset|wallpaper|scifi|sci-fi).*?(?:gain|get|make|earn|reach)\s+([\d,.]+\s*[kmb]?)\s*(?:coins?)?/i) ||
+                        q.match(/(?:need|for)\s+([\d,.]+\s*[kmb]?)\s*coins?/i);
+        if (coinMatch && (q.includes('block') || q.includes('break') || q.includes('coin') || matchedItem)) {
+          var targetCoins = parseTargetNumber(coinMatch[1]);
+          if (Number.isFinite(targetCoins) && targetCoins > 0) {
+            var blocksNeeded = Math.ceil(targetCoins / avgCoinsPerBlock);
+            var fragsEquiv = Math.ceil((blocksNeeded / stats.blocksPerTree) * item.fragsPerTree);
+            var estXp = blocksNeeded * stats.breakXpPerBlock;
+            var estFragsDropped = blocksNeeded * item.fragDropRate;
+            return (
+              "🪙 Target: ~" + fmtInt(targetCoins) + " Coins\n" +
+              "Block: " + item.name + " (" + fmtDec(avgCoinsPerBlock) + " avg coins/block)\n\n" +
+              "• Blocks Needed: ~" + fmtInt(blocksNeeded) + "\n" +
+              "• Approx. Fragments: ~" + fmtInt(fragsEquiv) + "\n" +
+              "• Break XP Gained: ~" + fmtInt(estXp) + " XP\n" +
+              "• Est. Frag Drops (" + Math.round(item.fragDropRate * 100) + "%): ~" + fmtDec(estFragsDropped) + " frags"
+            );
+          }
+        }
+
+        // 2. Questions about fragments (how many blocks/trees/coins/XP from X fragments)
+        var fragAmountMatch = q.match(/([\d,.]+\s*[kmb]?)\s*(?:frags?|fragments?)/i);
+        if (fragAmountMatch && !q.includes('drop chance') && !q.includes('chance')) {
+          var numFrags = parseTargetNumber(fragAmountMatch[1]);
+          if (Number.isFinite(numFrags) && numFrags > 0) {
+            var fragCycle = computeCycle(numFrags, stats);
+            return (
+              "📦 " + fmtInt(numFrags) + " Fragments — " + item.name + "\n" +
+              "1-Cycle Estimate:\n\n" +
+              "• Trees Planted: " + fmtInt(fragCycle.trees) + (fragCycle.leftoverFrags > 0 ? " (" + fragCycle.leftoverFrags + " left)" : "") + "\n" +
+              "• Blocks Grown: " + fmtInt(fragCycle.blocks) + "\n" +
+              "• Estimated Coins: ~" + fmtInt(fragCycle.coins) + "\n" +
+              "• Total XP: " + fmtInt(fragCycle.totalXp) + "\n" +
+              "• Ending Fragments: ~" + fmtDec(fragCycle.endingFrags)
+            );
+          }
+        }
+
+        // 2b. Questions about trees (how many blocks/coins/XP from X trees)
+        var treeAmountMatch = q.match(/([\d,.]+\s*[kmb]?)\s*(?:trees?)/i);
+        if (treeAmountMatch) {
+          var numTrees = parseTargetNumber(treeAmountMatch[1]);
+          if (Number.isFinite(numTrees) && numTrees > 0) {
+            var fragsFromTrees = numTrees * item.fragsPerTree;
+            var treeCycle = computeCycle(fragsFromTrees, stats);
+            return (
+              "🌳 " + fmtInt(numTrees) + " Trees — " + item.name + "\n" +
+              "Uses " + fmtInt(fragsFromTrees) + " Fragments:\n\n" +
+              "• Blocks Grown: " + fmtInt(treeCycle.blocks) + "\n" +
+              "• Estimated Coins: ~" + fmtInt(treeCycle.coins) + "\n" +
+              "• Total XP: " + fmtInt(treeCycle.totalXp) + "\n" +
+              "• Ending Fragments: ~" + fmtDec(treeCycle.endingFrags)
+            );
+          }
+        }
+
+        // 3. "How many coins from X blocks?"
+        var blocksToCoinsMatch = q.match(/(?:from|with|breaking)\s+([\d,.]+\s*[kmb]?)\s*(?:blocks?|scifi\s*bg|scifi\s*ent|cyber\s*chair|sunset|scifi)?/i);
+        if (blocksToCoinsMatch && q.includes('coin')) {
+          var numBlocks = parseTargetNumber(blocksToCoinsMatch[1]);
+          if (Number.isFinite(numBlocks) && numBlocks > 0) {
+            var gainedCoins = numBlocks * avgCoinsPerBlock;
+            return (
+              "🪙 " + fmtInt(numBlocks) + " Blocks — " + item.name + "\n\n" +
+              "• Estimated Coins: ~" + fmtInt(gainedCoins) + " (" + fmtDec(avgCoinsPerBlock) + " avg/block)\n" +
+              "• Break XP: ~" + fmtInt(numBlocks * stats.breakXpPerBlock) + " XP"
+            );
+          }
+        }
+
+        // 4. "How much XP for X blocks?"
+        var xpMatch = q.match(/(?:xp|exp).*?(?:for|from|breaking)\s+([\d,.]+\s*[kmb]?)\s*(?:blocks?|scifi\s*bg|scifi\s*ent|cyber\s*chair|sunset|scifi)?/i) ||
+                      q.match(/([\d,.]+\s*[kmb]?)\s*(?:blocks?|scifi\s*bg|scifi\s*ent|cyber\s*chair|sunset|scifi)?.*?(?:xp|exp)/i);
+        if (xpMatch) {
+          var xpBlocks = parseTargetNumber(xpMatch[1]);
+          if (Number.isFinite(xpBlocks) && xpBlocks > 0) {
+            return (
+              "⚡ " + fmtInt(xpBlocks) + " Blocks — " + item.name + "\n\n" +
+              "• Break XP: " + fmtInt(xpBlocks * stats.breakXpPerBlock) + " XP (" + fmtDec(stats.breakXpPerBlock) + " XP/block)\n" +
+              "• Estimated Coins: ~" + fmtInt(xpBlocks * avgCoinsPerBlock) + " coins"
+            );
+          }
+        }
+
+        // 5. Fragment drop chance / coin drop range questions
+        if (q.includes('drop') || q.includes('chance')) {
+          return (
+            "🎲 Drop Rates — " + item.name + "\n\n" +
+            "• Frag Drop Chance: " + Math.round(item.fragDropRate * 100) + "% per block\n" +
+            "• Coin Drop Range: " + item.coinMin + "–" + item.coinMax + " coins\n" +
+            "• Effective Avg: " + fmtDec(avgCoinsPerBlock) + " coins/block"
+          );
+        }
+
+        // 6. Rarity or craft time questions
+        if (q.includes('rarity')) {
+          return (
+            "✨ Rarity — " + item.name + "\n\n" +
+            "• Rarity: " + item.rarity + "\n" +
+            "• Craft Time: " + getEffectiveCraftTimeText(item)
+          );
+        }
+        if (q.includes('craft') || q.includes('time') || q.includes('growth')) {
+          return (
+            "⏱️ Craft & Growth — " + item.name + "\n\n" +
+            "• Craft Time: " + getEffectiveCraftTimeText(item) + "\n" +
+            "• Growth Ratio: " + item.fragsPerTree + " Frags → " + fmtDec(stats.blocksPerTree) + " Blocks"
+          );
+        }
+
+        // 7. Skill advice
+        if (q.includes('skill') || q.includes('best') || q.includes('combo')) {
+          return (
+            "🛠️ Skill Setup — " + item.name + "\n\n" +
+            "• Coins: Wealthy Puncher I–III + Hidden Riches I, II, IV" + (item.rarity >= 40 ? " + Econ. Sustainable" + (item.rarity >= 60 ? " I & II" : " II") : "") + "\n" +
+            "• Harvest XP: Apprentice Crafter (+15%) + Experienced Crafter (+10%)\n" +
+            "• Extra Blocks: Blooming Business (+1 item/table)"
+          );
+        }
+
+        // 8. Default answer for the named block in text
+        var sampleBlocks = Math.ceil(100000 / avgCoinsPerBlock);
+        return (
+          "📦 " + item.name + " Overview\n\n" +
+          "• Rarity: " + item.rarity + "\n" +
+          "• Craft Time: " + getEffectiveCraftTimeText(item) + "\n" +
+          "• Avg Coins: " + fmtDec(avgCoinsPerBlock) + " / block\n" +
+          "• Break XP: " + fmtDec(stats.breakXpPerBlock) + " / block\n" +
+          "• For ~100,000 Coins: ~" + fmtInt(sampleBlocks) + " blocks"
+        );
+      }
+
+      window.askSampleQuestion = function (questionText) {
+        var input = document.getElementById('aiChatInput');
+        if (input) {
+          input.value = questionText;
+        }
+        window.sendAiChatMessage();
+      };
+
+      function playGlitchCrashSound() {
+        try {
+          var ctx = ensureAudioContext();
+          if (!ctx) return;
+
+          var now = ctx.currentTime;
+
+          // 1. White noise static burst
+          var bufferSize = Math.floor(ctx.sampleRate * 0.45);
+          var noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          var data = noiseBuffer.getChannelData(0);
+          for (var i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (i % 40 < 20 ? 1 : 0.25);
+          }
+
+          var noiseSource = ctx.createBufferSource();
+          noiseSource.buffer = noiseBuffer;
+
+          var bandpass = ctx.createBiquadFilter();
+          bandpass.type = 'bandpass';
+          bandpass.frequency.setValueAtTime(1400, now);
+          bandpass.frequency.exponentialRampToValueAtTime(220, now + 0.42);
+          bandpass.Q.value = 3.5;
+
+          var noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.16, now);
+          noiseGain.gain.setValueAtTime(0.04, now + 0.08);
+          noiseGain.gain.setValueAtTime(0.18, now + 0.14);
+          noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+          noiseSource.connect(bandpass);
+          bandpass.connect(noiseGain);
+          noiseGain.connect(ctx.destination);
+          noiseSource.start(now);
+          noiseSource.stop(now + 0.45);
+
+          // 2. Stuttering sawtooth pitch-drop glitch tones
+          var glitchSteps = [
+            { freq: 420, start: 0.00, dur: 0.06 },
+            { freq: 185, start: 0.07, dur: 0.05 },
+            { freq: 580, start: 0.13, dur: 0.05 },
+            { freq: 110, start: 0.19, dur: 0.24 }
+          ];
+
+          for (var g = 0; g < glitchSteps.length; g++) {
+            var step = glitchSteps[g];
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(step.freq, now + step.start);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, step.freq * 0.45), now + step.start + step.dur);
+
+            gain.gain.setValueAtTime(0.11, now + step.start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + step.start + step.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + step.start);
+            osc.stop(now + step.start + step.dur + 0.01);
+          }
+        } catch (e) {}
+      }
+
+      window.triggerFakeCrash = function () {
+        var overlay = document.getElementById('fakeCrashOverlay');
+        if (!overlay) return;
+        playGlitchCrashSound();
+        document.body.style.transition = 'transform 0.18s ease, filter 0.18s ease';
+        document.body.style.transform = 'skewX(3deg) scale(0.99)';
+        document.body.style.filter = 'contrast(1.4) saturate(1.6)';
+        setTimeout(function () {
+          document.body.style.transform = '';
+          document.body.style.filter = '';
+          overlay.classList.add('active');
+        }, 220);
+      };
+
+      window.recoverFromFakeCrash = function () {
+        var overlay = document.getElementById('fakeCrashOverlay');
+        if (overlay) overlay.classList.remove('active');
+        playClickSound(640);
+      };
+
+      function playCreepySoulSound() {
+        try {
+          var ctx = ensureAudioContext();
+          if (!ctx) return;
+          var now = ctx.currentTime;
+
+          // Low dissonant tritone drone
+          var freqs = [55, 77.78, 110];
+          for (var i = 0; i < freqs.length; i++) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = i === 0 ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(freqs[i], now);
+            osc.frequency.linearRampToValueAtTime(freqs[i] * 0.84, now + 1.15);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.065, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.22);
+          }
+        } catch (e) {}
+      }
+
+      window.triggerCreepySoulMode = function () {
+        document.body.classList.add('creepy-site-mode');
+        var overlay = document.getElementById('creepySoulOverlay');
+        if (overlay) overlay.classList.add('active');
+        playCreepySoulSound();
+      };
+
+      window.dismissCreepySoulMode = function () {
+        var overlay = document.getElementById('creepySoulOverlay');
+        if (overlay) overlay.classList.remove('active');
+        document.body.classList.remove('creepy-site-mode');
+        playClickSound(520);
+      };
+
+      window.toggleAiChat = function (forceOpen) {
+        var drawer = document.getElementById('aiChatDrawer');
+        var btn = document.getElementById('aiChatToggleBtn');
+        if (!drawer) return;
+        var shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('open');
+        drawer.classList.toggle('open', shouldOpen);
+        if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+        playClickSound(shouldOpen ? 680 : 460);
+        if (shouldOpen) {
+          var input = document.getElementById('aiChatInput');
+          if (input) setTimeout(function () { input.focus(); }, 60);
+        }
+      };
+
+      window.sendAiChatMessage = async function (event) {
+        if (event && event.preventDefault) event.preventDefault();
+        if (aiSending) return;
+        var input = document.getElementById('aiChatInput');
+        var sendBtn = document.getElementById('aiChatSendBtn');
+        if (!input) return;
+        var promptText = String(input.value || '').trim();
+        if (!promptText) return;
+
+        input.value = '';
+        appendAiMessage('user', promptText);
+
+        if (isPdfExportRequest(promptText)) {
+          aiSending = true;
+          if (sendBtn) sendBtn.disabled = true;
+          try {
+            await new Promise(function (resolve) { setTimeout(resolve, 220); });
+            var pdfOpts = extractCycleOptionsFromPrompt(promptText);
+            var pdfBlock = detectFarmableFromText(promptText);
+            if (pdfBlock) {
+              lastMentionedFarmable = pdfBlock;
+            }
+            var hasExplicitCycleInPdfPrompt = /\b(?:cycles?|cycle\s*#?\s*\d+|projection)\b/i.test(promptText) || !!pdfBlock;
+            if (hasExplicitCycleInPdfPrompt && (pdfOpts.cycles || pdfOpts.focusCycle || Number.isFinite(pdfOpts.startFrags) || !!pdfBlock)) {
+              var freshCycleData = buildCycleProjectionData(pdfOpts);
+              syncCalculatorToCycleData(freshCycleData);
+              lastCyclePdfContext = freshCycleData;
+              generateCycleSheetPDF(freshCycleData, promptText);
+              appendAiMessage(
+                'assistant',
+                '📄 Generated "Vaun-Cycle-' + freshCycleData.item.id + '-' + freshCycleData.numCycles + 'cycles.pdf" for ' + freshCycleData.item.name + ' (' + fmtInt(freshCycleData.baseStartFrags) + ' frags, ' + freshCycleData.numCycles + ' cycles)!'
+              );
+            } else {
+              window.generateChatAnswerPDF(lastBotQuestionText || promptText, lastBotAnswerText);
+            }
+          } finally {
+            aiSending = false;
+            if (sendBtn) sendBtn.disabled = false;
+            var box = document.getElementById('aiChatMessages');
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+          return;
+        }
+
+        var normalizedPrompt = promptText.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (normalizedPrompt === 'i want to be rich' || normalizedPrompt === 'how to be rich') {
+          var soulBubble = createAiTypingBubble();
+          aiSending = true;
+          if (sendBtn) sendBtn.disabled = true;
+          await new Promise(function (resolve) { setTimeout(resolve, 350); });
+          if (soulBubble) {
+            soulBubble.classList.remove('typing');
+            soulBubble.textContent = '';
+          }
+          await streamAiReply(soulBubble, 'SELL ME YOUR SOUL');
+          aiSending = false;
+          if (sendBtn) sendBtn.disabled = false;
+          setTimeout(function () {
+            window.triggerCreepySoulMode();
+          }, 300);
+          return;
+        }
+
+        if (/\bbye\b/i.test(promptText)) {
+          var byeBubble = createAiTypingBubble();
+          aiSending = true;
+          if (sendBtn) sendBtn.disabled = true;
+          await new Promise(function (resolve) { setTimeout(resolve, 350); });
+          if (byeBubble) {
+            byeBubble.classList.remove('typing');
+            byeBubble.textContent = '';
+          }
+          await streamAiReply(byeBubble, 'Bye... shutting down system!');
+          aiSending = false;
+          if (sendBtn) sendBtn.disabled = false;
+          setTimeout(function () {
+            window.triggerFakeCrash();
+          }, 350);
+          return;
+        }
+
+        var replyBubble = createAiTypingBubble();
+        aiSending = true;
+        if (sendBtn) sendBtn.disabled = true;
+
+        try {
+          await new Promise(function (resolve) { setTimeout(resolve, 420); });
+          var answer = generateLocalFarmingAnswer(promptText);
+          if (!lastReplyWasUnavailable) {
+            lastBotQuestionText = promptText;
+            lastBotAnswerText = answer;
+          }
+          if (replyBubble) {
+            replyBubble.classList.remove('typing');
+            replyBubble.textContent = '';
+          }
+          await streamAiReply(replyBubble, answer);
+          if (lastReplyWasUnavailable) {
+            appendUnavailableQuestionButton();
+          }
+        } finally {
+          aiSending = false;
+          if (sendBtn) sendBtn.disabled = false;
+          var box = document.getElementById('aiChatMessages');
+          if (box) box.scrollTop = box.scrollHeight;
+        }
+      };
+
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
+          var soulEl = document.getElementById('creepySoulOverlay');
+          if (soulEl && soulEl.classList.contains('active')) {
+            window.dismissCreepySoulMode();
+            return;
+          }
           var modalEl = document.getElementById('blockDetailModal');
           if (modalEl && modalEl.classList.contains('open')) {
             window.closeBlockModal();
+          }
+          var dModalEl = document.getElementById('disclaimerModal');
+          if (dModalEl && dModalEl.classList.contains('open')) {
+            window.closeDisclaimerModal();
           }
         }
       });
@@ -3832,8 +6602,22 @@
         try {
           var step = Number(delta);
           if (!Number.isFinite(step)) return;
+          if (state.inputMode === 'blocks') {
+            step = step < 0 ? -10 : 10;
+          }
           var next = Math.max(0, Math.min(MAX_FRAGMENTS, state.fragments + Math.trunc(step)));
           window.setFragments(next);
+        } catch (err) {}
+      };
+
+      window.setInputMode = function (mode) {
+        try {
+          if (mode !== 'fragments' && mode !== 'blocks') return;
+          if (state.inputMode === mode) return;
+          state.inputMode = mode;
+          playClickSound(mode === 'blocks' ? 660 : 540);
+          triggerPop(document.getElementById(mode === 'blocks' ? 'modeBlocksBtn' : 'modeFragsBtn'));
+          render();
         } catch (err) {}
       };
 
@@ -3853,7 +6637,13 @@
         try {
           var stats = getEffectiveStats();
           var item = stats.item;
-          var c1 = computeCycle(state.fragments, stats);
+          var isBlocksMode = state.inputMode === 'blocks';
+          var c1 = isBlocksMode
+            ? computeBlockBreakCycle(state.fragments, stats)
+            : computeCycle(state.fragments, stats);
+          var initialBaselineFrags = isBlocksMode
+            ? (state.fragments / stats.blocksPerTree) * item.fragsPerTree
+            : state.fragments;
 
           var activeSkillLabels = [];
           var skillMap = {
@@ -3886,7 +6676,9 @@
           var lastEndFrags = currFrags;
 
           for (var c = 1; c <= state.cycles; c++) {
-            var res = computeCycle(currFrags, stats);
+            var res = (c === 1 && isBlocksMode)
+              ? computeBlockBreakCycle(state.fragments, stats)
+              : computeCycle(currFrags, stats);
             totTrees += res.trees;
             totBlocks += res.blocks;
             totCoins += res.coins;
@@ -3895,10 +6687,16 @@
             totAllXp += res.totalXp;
             lastEndFrags = res.endingFrags;
             var sign = res.netGain >= 0 ? '+' : '';
+            var startColVal = (c === 1 && isBlocksMode)
+              ? fmtInt(state.fragments) + ' Blocks (' + fmtDec(res.startFrags) + ')'
+              : fmtDec(res.startFrags);
+            var treeColVal = (c === 1 && isBlocksMode)
+              ? fmtDec(res.trees)
+              : fmtInt(res.trees);
             rows.push([
               'Cycle ' + c,
-              fmtDec(res.startFrags),
-              fmtInt(res.trees),
+              startColVal,
+              treeColVal,
               fmtInt(res.blocks),
               fmtInt(res.coins),
               fmtInt(res.harvestXp),
@@ -3910,12 +6708,12 @@
             currFrags = res.endingFrags;
           }
 
-          var totalNet = lastEndFrags - state.fragments;
+          var totalNet = lastEndFrags - initialBaselineFrags;
           var totalSign = totalNet >= 0 ? '+' : '';
           var totalRow = [
             'Total (' + state.cycles + 'x)',
-            fmtDec(state.fragments),
-            fmtInt(totTrees),
+            isBlocksMode ? fmtInt(state.fragments) + ' Blocks (' + fmtDec(initialBaselineFrags) + ')' : fmtDec(state.fragments),
+            isBlocksMode ? fmtDec(totTrees) : fmtInt(totTrees),
             fmtInt(totBlocks),
             fmtInt(totCoins),
             fmtInt(totHarvestXp),
@@ -3940,67 +6738,81 @@
           var ctx = canvas.getContext('2d');
           ctx.scale(scale, scale);
 
-          ctx.fillStyle = '#f8fbff';
-          ctx.fillRect(0, 0, pageW, pageH);
+          function drawPdfSheet() {
+            ctx.fillStyle = '#f8fbff';
+            ctx.fillRect(0, 0, pageW, pageH);
 
-          ctx.fillStyle = '#1e3a8a';
-          ctx.fillRect(24, 18, pageW - 48, 38);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 18px sans-serif';
-          ctx.textBaseline = 'middle';
-          ctx.fillText("VAUN'S FARMING CALCULATOR — SPREADSHEET PROJECTION", 38, 37);
+            ctx.fillStyle = '#1e3a8a';
+            ctx.fillRect(24, 18, pageW - 48, 38);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textBaseline = 'middle';
+            ctx.fillText("VAUN'S FARMING CALCULATOR — SPREADSHEET PROJECTION", 38, 37);
 
-          var metaItems = [
-            ['Block', item.name + ' (R' + item.rarity + ' • ' + item.craftTime + ')'],
-            ['Start Frags', fmtInt(state.fragments) + ' (' + fmtInt(c1.trees) + ' trees)'],
-            ['1-Cycle Coins', fmtInt(c1.coins) + ' (+' + fmtInt(c1.bonusCoins) + ' bonus)'],
-            ['1-Cycle XP', fmtInt(c1.totalXp) + ' (+' + fmtInt(c1.bonusXp) + ' bonus)'],
-            ['End Frags (1C)', fmtDec(c1.endingFrags)],
-            ['Active Skills', activeSkillLabels.length ? activeSkillLabels.join(', ') : 'None']
-          ];
+            var metaItems = [
+              ['Block', item.name + ' (R' + item.rarity + ' • ' + item.craftTime + ')'],
+              [
+                isBlocksMode ? 'Start Blocks' : 'Start Frags',
+                isBlocksMode
+                  ? fmtInt(state.fragments) + ' blocks (' + fmtDec(c1.startFrags) + ' init frags)'
+                  : fmtInt(state.fragments) + ' (' + fmtInt(c1.trees) + ' trees)'
+              ],
+              ['1-Cycle Coins', fmtInt(c1.coins) + ' (+' + fmtInt(c1.bonusCoins) + ' bonus)'],
+              ['1-Cycle XP', fmtInt(c1.totalXp) + ' (+' + fmtInt(c1.bonusXp) + ' bonus)'],
+              ['End Frags (1C)', fmtDec(c1.endingFrags)],
+              ['Active Skills', activeSkillLabels.length ? activeSkillLabels.join(', ') : 'None']
+            ];
 
-          var metaTop = 66;
-          var metaCellW = (pageW - 48) / 3;
-          var metaRowH = 36;
-          for (var m = 0; m < metaItems.length; m++) {
-            var colIdx = m % 3;
-            var rowIdx = Math.floor(m / 3);
-            var mx = 24 + colIdx * metaCellW;
-            var my = metaTop + rowIdx * metaRowH;
+            var metaTop = 66;
+            var metaCellW = (pageW - 48) / 3;
+            var metaRowH = 36;
+            for (var m = 0; m < metaItems.length; m++) {
+              var colIdx = m % 3;
+              var rowIdx = Math.floor(m / 3);
+              var mx = 24 + colIdx * metaCellW;
+              var my = metaTop + rowIdx * metaRowH;
 
-            ctx.fillStyle = '#eff6ff';
-            ctx.fillRect(mx, my, metaCellW, metaRowH);
-            ctx.strokeStyle = '#93c5fd';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(mx, my, metaCellW, metaRowH);
+              ctx.fillStyle = '#eff6ff';
+              ctx.fillRect(mx, my, metaCellW, metaRowH);
+              ctx.strokeStyle = '#93c5fd';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(mx, my, metaCellW, metaRowH);
 
-            ctx.fillStyle = '#1d4ed8';
-            ctx.font = 'bold 10px sans-serif';
-            ctx.fillText(metaItems[m][0].toUpperCase(), mx + 8, my + 11);
+              ctx.fillStyle = '#1d4ed8';
+              ctx.font = 'bold 10px sans-serif';
+              ctx.fillText(metaItems[m][0].toUpperCase(), mx + 8, my + 11);
 
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 12px monospace';
-            var valStr = String(metaItems[m][1]);
-            if (valStr.length > 52 && colIdx === 2 && rowIdx === 1) {
-              valStr = valStr.slice(0, 50) + '...';
+              ctx.fillStyle = '#0f172a';
+              ctx.font = 'bold 12px monospace';
+              var valStr = String(metaItems[m][1]);
+              if (valStr.length > 54 && colIdx === 2 && rowIdx === 1) {
+                valStr = valStr.slice(0, 52) + '...';
+              }
+              ctx.fillText(valStr, mx + 8, my + 25);
             }
-            ctx.fillText(valStr, mx + 8, my + 25);
           }
 
           var cols = [
             { label: 'Cycle #', width: 88, align: 'left' },
-            { label: 'Start Frags', width: 116, align: 'right' },
-            { label: 'Trees', width: 88, align: 'right' },
-            { label: 'Blocks', width: 108, align: 'right' },
-            { label: 'Coins', width: 126, align: 'right' },
+            { label: isBlocksMode ? 'Start Blocks' : 'Start Frags', width: isBlocksMode ? 196 : 122, align: 'right' },
+            { label: isBlocksMode ? 'Tree Equiv.' : 'Trees', width: 92, align: 'right' },
+            { label: isBlocksMode ? 'Blocks Broken' : 'Blocks', width: 114, align: 'right' },
+            { label: isBlocksMode ? 'Coins Earned' : 'Coins', width: 126, align: 'right' },
             { label: 'Harvest XP', width: 122, align: 'right' },
             { label: 'Break XP', width: 128, align: 'right' },
             { label: 'Total XP', width: 134, align: 'right' },
-            { label: 'Ending Frags', width: 126, align: 'right' },
-            { label: 'Net Gain', width: 152, align: 'right' }
+            { label: isBlocksMode ? 'Frags Dropped' : 'Ending Frags', width: 126, align: 'right' },
+            { label: isBlocksMode ? 'Frag Yield' : 'Net Gain', width: 142, align: 'right' }
           ];
 
           var gridLeft = 24;
+          var totalGridW = cols.reduce(function (acc, cObj) { return acc + cObj.width; }, 0);
+          if (gridLeft + totalGridW + 24 > pageW) {
+            pageW = gridLeft + totalGridW + 24;
+            canvas.width = pageW * scale;
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          }
+          drawPdfSheet();
           var allGridRows = [cols.map(function (cObj) { return cObj.label; })]
             .concat(rows)
             .concat([totalRow]);
@@ -4044,9 +6856,16 @@
 
               var padX = 8;
               var textY = ry + rowH / 2 + 1;
+              var maxTextW = cw - padX * 2;
+              var fontSize = 12;
+              var fontSpec = ctx.font;
+              while (fontSize > 8 && ctx.measureText(cellText).width > maxTextW) {
+                fontSize -= 0.5;
+                ctx.font = fontSpec.replace(/\d+(\.\d+)?px/, fontSize + 'px');
+              }
               if (cols[col].align === 'right' && !isHeader) {
                 var w = ctx.measureText(cellText).width;
-                ctx.fillText(cellText, cx + cw - padX - w, textY);
+                ctx.fillText(cellText, Math.max(cx + padX, cx + cw - padX - w), textY);
               } else {
                 ctx.fillText(cellText, cx + padX, textY);
               }
@@ -4240,6 +7059,7 @@
           }
           setTimeout(function () {
             loader.classList.add('loaded');
+            window.openDisclaimerModal();
             setTimeout(function () {
               if (loader && loader.parentNode) {
                 loader.parentNode.removeChild(loader);
